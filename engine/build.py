@@ -58,8 +58,6 @@ def chunk_captions(segs, red_words):
     red = {w.lower().strip('.,!?') for w in red_words}
     caps = []
     for s in segs:
-        if s['hook']:
-            continue
         words, chunks, cur = s['show'].split(), [], []
         for w in words:
             cur.append(w)

@@ -1,7 +1,7 @@
 {
  "id": "alvarenga-p2",
  "title": "438 Days Lost at Sea (Part 2) #shorts",
- "caption": "His crewmate is gone. José Alvarenga is alone in the middle of the Pacific, with no engine, no radio and no land in sight. Part 2 of the true story.\n\nFollow for more true survival stories.\n\n#survival #truestory #storytime #ocean #lostatsea",
+ "caption": "His crewmate is dying. José Alvarenga is alone in the middle of the Pacific, with no engine, no radio and no land in sight. Part 2 of the true story.\n\nFollow for more true survival stories.\n\n#survival #truestory #storytime #ocean #lostatsea",
  "tags": [
   "survival",
   "true story",
@@ -23,9 +23,9 @@
   "https://en.wikipedia.org/wiki/Jos%C3%A9_Salvador_Alvarenga",
   "https://www.rd.com/?p=198521",
   "https://amp.cnn.com/cnn/2016/01/08/world/rewind-real-life-castaway/index.html",
-  "https://www.upi.com/Top_News/World-News/2015/12/16/Longest-surviving-castaway-sued-for-1M-over-cannibalism-accusations/2181450282583/",
   "https://www.pressreader.com/usa/new-york-daily-news/20151115/281951721711436",
-  "https://en.wikipedia.org/wiki/Ebon_Atoll"
+  "https://mymodernmet.com/jonathan-franklin-438-days-jose-salvador-alvarenga/",
+  "https://allthatsinteresting.com/jose-alvarenga"
  ],
  "scenes": [
   {
@@ -191,31 +191,36 @@
       [
        0,
        "push",
-       -40
+       -20
       ],
       [
        {
         "line": 0,
-        "frac": 0.7
+        "frac": 0.9
        },
-       "slump"
+       "sit"
       ]
      ]
     },
     {
      "who": "ezequiel",
-     "x": 40,
+     "x": 120,
      "flip": true,
      "actions": [
       [
        0,
-       "lie",
-       150
+       "lie"
       ]
      ],
      "until": {
       "line": 0,
-      "frac": 0.6
+      "frac": 0.85
+     },
+     "slide_off": {
+      "from": {
+       "line": 0,
+       "frac": 0.15
+      }
      }
     }
    ],
@@ -238,7 +243,8 @@
    "red": [
     "alone",
     "icebox"
-   ]
+   ],
+   "boat_dx": -230
   },
   {
    "env": "sea",
@@ -247,18 +253,18 @@
    "props": [
     {
      "kind": "turtle",
-     "x": -150,
+     "x": -110,
      "label": "turtle"
     },
     {
      "kind": "fish",
-     "x": 20,
+     "x": 60,
      "count": 3,
      "label": "fish"
     },
     {
      "kind": "bird",
-     "x": 160,
+     "x": 190,
      "label": "bird"
     }
    ],
@@ -268,7 +274,7 @@
      "text": "RAW FISH",
      "t": [
       0.3,
-      2.2
+      1.4
      ],
      "side": -1
     },
@@ -276,8 +282,8 @@
      "label": "turtle",
      "text": "TURTLES",
      "t": [
-      1.2,
-      3.1
+      1.45,
+      2.4
      ],
      "side": -1
     },
@@ -285,7 +291,7 @@
      "label": "bird",
      "text": "SEABIRDS",
      "t": [
-      2.1,
+      2.45,
       4.0
      ],
      "side": 1
@@ -419,7 +425,12 @@
    "red": [
     "ships",
     "stops"
-   ]
+   ],
+   "ship2": {
+    "x": 330,
+    "speed": 18,
+    "scale": 0.55
+   }
   },
   {
    "env": "sea",
@@ -443,6 +454,11 @@
     }
    ],
    "badges": [
+    {
+     "line": 0,
+     "text": "COUNTING MOONS",
+     "y": 430
+    },
     {
      "line": 1,
      "text": "MOON #15",
@@ -565,6 +581,11 @@
      "line": 1,
      "text": "438 DAYS",
      "y": 430
+    },
+    {
+     "line": 1,
+     "text": "30-HOUR TRIP",
+     "y": 530
     }
    ],
    "lines": [
@@ -581,7 +602,8 @@
     "438",
     "30-hour"
    ],
-   "tail": 2.4
+   "tail": 2.4,
+   "shot": "wide"
   }
  ]
 }

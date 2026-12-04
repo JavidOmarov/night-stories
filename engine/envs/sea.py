@@ -317,6 +317,10 @@ class Sea:
         water_specs = [a for a in scene.get('actors', []) if a.get('in_water')]
         self.actors = [Actor(a) for a in boat_specs]
         self.until = [_t(a.get('until'), True) if a.get('until') is not None else None for a in boat_specs]
+        # "slide_off": {"from": <time or line ref>} — the body is slid along the deck and over the bow,
+        # ending at `until` (deliberate overboard move; drawn only, not part of the deck fit)
+        self.slide = [(_t(a['slide_off'].get('from', 0)), self.until[i]) if a.get('slide_off') and self.until[i] is not None else None
+                      for i, a in enumerate(boat_specs)]
         self.swimmers = [(Actor(a), _t(a.get('from', 0)), a.get('x', 0), a.get('to_x', a.get('x', 0))) for a in water_specs]
         self.pos = {}
         # deck: walkable from the cabin's right wall (-192) to where the bow starts rising (380)
@@ -384,8 +388,9 @@ class Sea:
                 ctx.set_source_rgba(1, 0.75, 0.45, 0.35 * (1 - i / 10))
                 w = 120 - i * 6 + 20 * math.sin(t * 2 + i)
                 ctx.rectangle(720 - w / 2, yy, w, 8); ctx.fill()
-        ship = self.s.get('ship')
-        if ship:
+        for ship in [self.s.get('ship2'), self.s.get('ship')]:  # ship2: a second, farther ship drawn behind
+            if not ship:
+                continue
             sx = ship.get('x', 900) - ship.get('speed', 40) * t
             sc_ = ship.get('scale', 1.0)
             ctx.save(); ctx.translate(sx, horizon + 6); ctx.scale(sc_, sc_)
@@ -444,6 +449,16 @@ class Sea:
                 if self.until[i] is not None and t >= self.until[i]:
                     continue
                 self.pos[i] = c.user_to_device(430 if x > 0 else -500, 10)
+                sl = self.slide[i]
+                if sl and t >= sl[0]:
+                    k = max(0.0, min(1.0, (t - sl[0]) / max(0.1, sl[1] - sl[0])))
+                    xd = x + (540 - x) * ease(k)
+                    drop = max(0.0, (k - 0.45) / 0.55)
+                    c.save(); c.translate(xd, -132 + 320 * drop * drop); c.rotate(0.9 * drop)
+                    draw_person(c, 0, 0, pose, a.who, a.flip, a.scale, key=i)
+                    c.restore()
+                    self.pos[i] = c.user_to_device(560, 10)
+                    continue
                 draw_person(c, x, -132, pose, a.who, a.flip, a.scale, key=i)
 
         ctx.save()

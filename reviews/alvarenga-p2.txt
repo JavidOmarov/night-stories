@@ -1,3 +1,9 @@
-Test build 2026-12-04, three review rounds (not published).
-Round 1 FAIL (12 items), round 2 FAIL (4), round 3 FAIL (1: Marshall Islands not shown on screen).
-That item and the reviewer notes were fixed after round 3; awaiting Javid's approval.
+Run 2026-12-04 (scheduled). Round 1 FAIL (body not slid overboard; recap line had no caption), round 2 FAIL (RAW FISH / TURTLES callouts overlapped), round 3:
+VERDICT: PASS
+FAILED ITEMS:
+NOTES:
+- Facts: every say line supported by at least one of the 6 sources (Wikipedia, RD, CNN, NYDN, My Modern Met, All That's Interesting). CNN/NYDN give Jan 29, 2014; Wikipedia and RD give Jan 30 (used).
+- Caption: "His crewmate is gone" -> "His crewmate is dying" (applied).
+- Outcome could add that he survived and went home (optional).
+- RAW FISH callout short (~1.1 s); scene 4 boat_dx pushes cabin past left edge (cosmetic).
+- Technical: 1080x1920, 30 fps, 74.0 s, 15.4 MB, -14.79 LUFS, no silences > 1.5 s; title 37 chars with #shorts; 5 hashtags; 2 cutaways, 4 callouts, 4 chapter pills.
