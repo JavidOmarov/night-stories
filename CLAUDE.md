@@ -1,0 +1,83 @@
+# Night Stories — daily run book
+
+Animated true survival stories, ~60–110 s, 1080×1920, English, published every day as an
+Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narration is Kokoro
+(free, Apache-2.0, runs locally). Owner: Javid. He chose **fully automatic publishing**.
+
+## Daily run (do all steps, in order)
+
+1. `./setup.sh` (installs deps, downloads the Kokoro model into `models/`).
+2. Read `state.json` → `next_index`; take `plan.json.episodes[next_index]`.
+   If `next_index` ≥ length of the plan: publish nothing, report that the plan is finished.
+3. **Facts.** Web-search the story (≥ 3 independent sources, prefer Wikipedia + major outlets).
+   Only state what at least one reliable source supports. No invented quotes: a quote must be
+   in a source. Deaths, cannibalism, injuries: plain and brief, no gore. Put the URLs in the
+   episode's `sources`.
+4. **Script.** Write `episodes/<id>.json` (schema below). Part 1 ends on the plan's cliffhanger
+   and `end_pill: "PART 2 TOMORROW"`; part 2 opens with one line recapping part 1 and ends with
+   the outcome, `end_pill: "FOLLOW FOR MORE"`. 150–260 spoken words, 6–12 scenes, 1–3 lines each.
+   Numbers the narrator says are spelled out in `say` and shown as digits in `show`.
+5. **Environment.** If the episode's `env` is not in `engine/envs/__init__.py`, write a new
+   module in `engine/envs/` modelled on `sea.py` (same class interface: `__init__(scene, dur)`,
+   `ambience()`, `draw(ctx, t)`), register it, and reuse `engine/rig.py` characters.
+   Style rules: one detailed world per story (layers, textures: rocks, cracks, grain), muted
+   palette, 4–5 px dark outlines, everything moves a little (water, light, dust, snow, breathing),
+   camera slowly zooms/pans, characters act with the rig cycles (walk, bail, radio, reach, sit,
+   slump, lie, wave, idle) — add a new cycle to `rig.py` if the story needs one (dig, crawl, climb…).
+   Characters stay in the middle third of the frame; captions sit at y≈1240 (wide) / 1520 (close),
+   keep them clear of the action.
+6. **Look before rendering.** `python3 -m engine.build episodes/<id>.json --stills` writes one
+   frame per scene to `out/<id>/sNN_*.png`. Open them (Read). Fix anything clipped, overlapping,
+   floating, broken poses, unreadable captions. Repeat until every frame is clean.
+7. **Render.** `python3 -m engine.build episodes/<id>.json` → `out/<id>/<id>.mp4`, `cover.jpg`,
+   `meta.json`. Check duration 30–150 s and that the file is < 95 MB.
+8. Copy to `videos/<id>.mp4` and `videos/<id>.jpg`, commit (`episodes/`, `videos/`, any engine
+   changes) and push to `main`. Public URLs:
+   `https://raw.githubusercontent.com/JavidOmarov/night-stories/main/videos/<id>.mp4` (and `.jpg`).
+9. **Publish** (Windsor.ai tools):
+   - Instagram: `execute_action` connector `instagram`, action `create_video_post`, params
+     `video_url`, `cover_url` (the .jpg), `caption` (episode caption), `share_to_feed: true`,
+     `is_ai_generated: true`.
+   - YouTube: `execute_action` connector `youtube`, action `upload_video`, params `video_url`,
+     `title` (≤ 100 chars, contains `#shorts`), `description` (caption + sources), `tags`,
+     `category_id: "24"`, `made_for_kids: false`, `privacy_status: "public"`.
+   If either platform fails, retry once; if it still fails, leave `next_index` unchanged for that
+   platform's retry next run and report the error.
+10. Update `state.json`: append `{id, date, instagram_media_id, youtube_video_id}` to `published`,
+    increment `next_index`. Commit and push.
+11. Final message: episode id, both links/ids, anything that went wrong.
+
+Never publish an episode whose facts were not checked in step 3, or whose stills were not looked at.
+
+## Episode schema (`episodes/<id>.json`)
+
+```json
+{
+  "id": "alvarenga-p1",
+  "title": "438 Days Lost at Sea (Part 1) #shorts",
+  "caption": "2–3 sentences + 'Part 2 tomorrow' + 4–6 hashtags",
+  "tags": ["survival", "true story"],
+  "hook": ["438 DAYS", "LOST AT SEA"],
+  "end_pill": "PART 2 TOMORROW",
+  "voice": "am_michael", "speed": 0.92,
+  "sources": ["https://…"],
+  "scenes": [
+    {
+      "env": "sea", "time": "night|storm|day|dusk", "shot": "wide|close",
+      "chapter": "THE STORM",            // optional pill at scene start
+      "zoom": [1.0, 1.08],               // camera zoom over the scene
+      "lamp": true, "drift": 6,           // env-specific extras
+      "deck_water": [t_start, t_end, level],
+      "lightning": [0.9, 5.2],
+      "actors": [{"who": "jose|ezequiel|rescuer|generic", "x": -80, "flip": false,
+                  "actions": [[0, "walk", 150], [2.4, "bail"]]}],
+      "lines": [{"say": "Four hundred thirty-eight days, lost at sea.", "hook": true},
+                {"say": "November seventeenth, twenty twelve.", "show": "November 17, 2012."},
+                "Plain line, shown as spoken."],
+      "red": ["words", "to", "highlight"],
+      "tail": 0
+    }
+  ]
+}
+```
+Outfits for new people: add an entry to `OUTFITS` in `engine/rig.py`.

@@ -1,0 +1,92 @@
+{
+  "id": "alvarenga-p1",
+  "title": "438 Days Lost at Sea (Part 1) #shorts",
+  "caption": "In 2012 a fisherman left Mexico for a 30-hour trip. He came back 438 days later. Part 1 of the true story of José Salvador Alvarenga.\n\nPart 2 tomorrow. Follow so you don't miss it.\n\n#survival #truestory #storytime #ocean #lostatsea",
+  "tags": ["survival", "true story", "lost at sea", "Alvarenga", "438 days", "animation", "storytime"],
+  "hook": ["438 DAYS", "LOST AT SEA"],
+  "end_pill": "PART 2 TOMORROW",
+  "voice": "am_michael",
+  "speed": 0.92,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Jos%C3%A9_Salvador_Alvarenga",
+    "https://www.rd.com/?p=198521",
+    "https://www.factinate.com/people/jose-salvador-alvarenga-survived-ocean"
+  ],
+  "scenes": [
+    {
+      "env": "sea", "time": "night", "shot": "wide", "lamp": true, "drift": 6,
+      "actors": [{"who": "jose", "x": 60, "actions": [[0, "idle"]]}],
+      "lines": [
+        {"say": "Four hundred thirty-eight days, lost at sea.", "hook": true},
+        {"say": "November seventeenth, twenty twelve.", "show": "November 17, 2012."},
+        "Costa Azul, Mexico.",
+        "Shark fisherman José Alvarenga heads out to sea,",
+        "on a trip that should last thirty hours."
+      ],
+      "red": ["thirty", "hours"]
+    },
+    {
+      "env": "sea", "time": "day", "shot": "close", "chapter": "THE CREW",
+      "actors": [
+        {"who": "jose", "x": -80, "actions": [[0, "idle"]]},
+        {"who": "ezequiel", "x": 320, "flip": true, "actions": [[0, "walk", 140], [2.2, "idle"]]}
+      ],
+      "lines": ["His crewmate is Ezequiel Córdoba.", "He's twenty-two.", "The two men barely know each other."],
+      "red": ["twenty-two"]
+    },
+    {
+      "env": "sea", "time": "storm", "shot": "close", "chapter": "THE STORM", "deck_water": [3, 7, 26],
+      "actors": [
+        {"who": "ezequiel", "x": -120, "actions": [[0, "bail"]]},
+        {"who": "jose", "x": -60, "actions": [[0, "walk", 150], [2.4, "bail"]]}
+      ],
+      "lines": ["That night, a storm hits.", "Waves crash over the boat.", "For hours, they bail water, bucket after bucket."],
+      "red": ["storm", "bucket"]
+    },
+    {
+      "env": "sea", "time": "storm", "shot": "close", "lightning": [0.9, 5.2], "deck_water": [0, 0.1, 22],
+      "actors": [
+        {"who": "jose", "x": -100, "actions": [[0, "radio"]]},
+        {"who": "ezequiel", "x": 170, "actions": [[0, "bail"]]}
+      ],
+      "lines": ["José grabs the radio and calls the shore.", "But their GPS is broken.", "Then the radio goes dead."],
+      "red": ["GPS", "dead"]
+    },
+    {
+      "env": "sea", "time": "day", "shot": "wide", "chapter": "ADRIFT", "zoom": [1.18, 1.0], "drift": 4,
+      "actors": [
+        {"who": "jose", "x": -20, "actions": [[0, "sit"]]},
+        {"who": "ezequiel", "x": 200, "flip": true, "actions": [[0, "sit"]]}
+      ],
+      "lines": ["When the storm passes, there is only water.", "No engine. No radio. No land."],
+      "red": ["land"]
+    },
+    {
+      "env": "sea", "time": "day", "shot": "close",
+      "actors": [
+        {"who": "ezequiel", "x": -150, "actions": [[0, "sit"]]},
+        {"who": "jose", "x": 330, "actions": [[0, "reach"]]}
+      ],
+      "lines": ["To survive, they eat raw fish, turtles and birds.", "And they drink rainwater."],
+      "red": ["raw", "rainwater"]
+    },
+    {
+      "env": "sea", "time": "dusk", "shot": "wide", "drift": 3,
+      "actors": [
+        {"who": "jose", "x": 0, "actions": [[0, "sit"]]},
+        {"who": "ezequiel", "x": 210, "flip": true, "actions": [[0, "slump"]]}
+      ],
+      "lines": ["Days turn into weeks.", "Weeks turn into months."],
+      "red": ["months"]
+    },
+    {
+      "env": "sea", "time": "night", "shot": "close", "zoom": [1.0, 1.12],
+      "actors": [
+        {"who": "jose", "x": -60, "actions": [[0, "sit"]]},
+        {"who": "ezequiel", "x": 170, "flip": true, "actions": [[0, "lie"]]}
+      ],
+      "lines": ["After about four months, Ezequiel gets sick.", "He stops eating.", "And one morning, he says:", {"say": "I am dying.", "show": "\"I am dying.\""}],
+      "red": ["sick", "dying"]
+    }
+  ]
+}
