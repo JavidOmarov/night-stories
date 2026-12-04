@@ -21,6 +21,11 @@ The reviewer checks each episode against this list. Add new requests from Javid 
 11. Close-up cutaways for objects/methods (e.g. the bucket they caught rain in): at least 2 per episode.
 12. At least 2 callouts and at least 1 chapter pill per episode.
 13. Shot variety: wide and close shots alternate; no two consecutive scenes look the same.
+9b. Characters and objects respect the world's physics in EVERY frame: feet on the floor/deck
+    (not sunk into it, not hovering), never outside the boat/ground edge, never inside walls,
+    cabins or other solid objects, never overlapping another character, held objects (bucket,
+    radio, bottle) never pass through the floor or the hull. Only an explicit over-the-side
+    action (reach) may put an arm beyond the rail.
 14. Captions readable, in the middle/lower third, never covering faces, props or callouts.
 
 ## Technical

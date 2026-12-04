@@ -16,7 +16,9 @@ Steps:
 1. Read REQUIREMENTS.md and the episode JSON.
 2. Open every `sources` URL with WebFetch and check every factual claim in the `say` lines
    (dates, numbers, names, places, methods, quotes). List any claim not supported.
-3. Open every contact sheet and the reference images. Check items 6–14 frame by frame: flat
+3. Open every contact sheet and the reference images. Zoom in mentally on every character in
+   every frame for item 9b (feet on the deck, nobody past the edge or inside the cabin, no
+   overlaps, buckets/arms not through the floor). Check items 6–14 frame by frame: flat
    backgrounds, floating or broken characters, things named in the narration that are not on
    screen at that time, unreadable or overlapping captions, repeated identical shots.
 4. Check report.json against items 15–17, and the title/caption against 17.

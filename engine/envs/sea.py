@@ -2,6 +2,7 @@
 import math, random
 from ..core import W, H, TAU, hexc, OUT, ease, lerp, font, YEL
 from ..rig import Actor, draw_person, HAND
+from ..fit import fit_actors
 
 random.seed(7)
 STARS = [(random.uniform(0, W), random.uniform(0, 950), random.uniform(1.2, 3.2), random.uniform(0, TAU)) for _ in range(90)]
@@ -65,16 +66,18 @@ def _sea(ctx, t, horizon, rows, amp0, pal, a, b):
 def _boat(ctx, s, t, lamp=None, deck_water=0, crew=None, props=None):
     ctx.save()
     ctx.scale(s, s)
+    # flat deck at y=-132 from stern to x=380, then the bow rises
     ctx.new_path()
-    ctx.move_to(-470, -120); ctx.line_to(470, -150)
+    ctx.move_to(-470, -132); ctx.line_to(380, -132)
+    ctx.curve_to(420, -132, 455, -150, 475, -172)
     ctx.curve_to(450, -60, 400, 20, 330, 60); ctx.line_to(-400, 60)
-    ctx.curve_to(-440, 20, -460, -60, -470, -120); ctx.close_path()
+    ctx.curve_to(-440, 20, -460, -60, -470, -132); ctx.close_path()
     ctx.set_source_rgba(*hexc('#d8443a')); ctx.fill_preserve()
     ctx.set_source_rgba(*OUT); ctx.set_line_width(5); ctx.stroke()
     ctx.new_path()
-    ctx.move_to(-462, -92); ctx.line_to(462, -120); ctx.line_to(456, -98); ctx.line_to(-455, -72); ctx.close_path()
+    ctx.move_to(-462, -96); ctx.line_to(430, -96); ctx.line_to(440, -74); ctx.line_to(-455, -74); ctx.close_path()
     ctx.set_source_rgba(*hexc('#f3efe6')); ctx.fill()
-    ctx.rectangle(-470, -132, 940, 14); ctx.fill()
+    ctx.rectangle(-470, -132, 850, 14); ctx.fill()
     # small console/cabin (Alvarenga had an open fibreglass skiff: keep it low)
     ctx.rectangle(-400, -250, 190, 120)
     ctx.set_source_rgba(*hexc('#eef0f2')); ctx.fill_preserve()
@@ -104,9 +107,9 @@ def _boat(ctx, s, t, lamp=None, deck_water=0, crew=None, props=None):
         ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
     if deck_water > 0:
         ctx.new_path(); x = -440; ctx.move_to(x, -132)
-        while x <= 440:
+        while x <= 380:
             ctx.line_to(x, -132 - deck_water + 6 * math.sin(x / 40 + t * 5)); x += 10
-        ctx.line_to(440, -132); ctx.close_path()
+        ctx.line_to(380, -132); ctx.close_path()
         ctx.set_source_rgba(0.35, 0.6, 0.85, 0.55); ctx.fill()
     if props:
         props(ctx)
@@ -222,6 +225,8 @@ class Sea:
         self.pal = PAL[self.time]
         self.shot = scene.get('shot', 'wide')
         self.actors = [Actor(a) for a in scene.get('actors', [])]
+        # deck: walkable from the cabin's right wall (-192) to where the bow starts rising (380)
+        self.notes = fit_actors(self.actors, dur, area=(-185, 372), blocked=[(-425, -185)])
         self.drops = []
         self.lightning = scene.get('lightning', [1.0, 4.9] if self.time == 'storm' else [])
         z = scene.get('zoom', [1.0, 1.08])

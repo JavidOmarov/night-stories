@@ -82,6 +82,8 @@ def render_scene(args):
     ep, si, tl, out, stills = args
     sc = ep['scenes'][si]
     env = ENVS[sc['env']](sc, tl['dur'])
+    for n in getattr(env, 'notes', []):
+        print(f'[fit] scene {si}: {n}', flush=True)
     caps = chunk_captions(tl['segs'], sc.get('red', []))
     cap_y = sc.get('caption_y', 1560)
     hook_until = None

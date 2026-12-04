@@ -88,11 +88,11 @@ def draw_person(ctx, x, foot_y, pose, who='jose', flip=False, scale=1.0, key=Non
     ctx.scale(-scale if flip else scale, scale)
     if pose.get('seat'):
         # wooden crate to sit on
-        ctx.rectangle(-58, -50, 76, 50)
+        ctx.rectangle(-58, -62, 76, 62)
         ctx.set_source_rgba(*hexc('#9a6b43')); ctx.fill_preserve()
         ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
-        ctx.move_to(-58, -25); ctx.line_to(18, -25); ctx.set_line_width(3); ctx.stroke()
-    ctx.translate(0, -(thigh + shin) + pose['hip_bob'])
+        ctx.move_to(-58, -31); ctx.line_to(18, -31); ctx.set_line_width(3); ctx.stroke()
+    ctx.translate(0, -(thigh + shin) - 12 + pose['hip_bob'])
 
     def leg(th, sh):
         ctx.save()
@@ -175,13 +175,13 @@ def walk(t):
 def bail(t):
     u = (t % 1.2) / 1.2
     if u < 0.4:
-        k = ease(u / 0.4); lean = 8 + 50 * k; aw = -10 + 10 * k; tilt = 0; water = k > 0.85
+        k = ease(u / 0.4); lean = 8 + 36 * k; aw = -10 - 34 * k; tilt = 0; water = k > 0.85
     elif u < 0.7:
-        k = ease((u - 0.4) / 0.3); lean = 58 - 46 * k; aw = -118 * k; tilt = -95 * ease((k - 0.6) / 0.4); water = k < 0.75
+        k = ease((u - 0.4) / 0.3); lean = 44 - 32 * k; aw = -44 - 74 * k; tilt = -95 * ease((k - 0.6) / 0.4); water = k < 0.75
     else:
         k = ease((u - 0.7) / 0.3); lean = 12 - 4 * k; aw = -118 + 108 * k; tilt = -95 * (1 - k); water = False
     knee = lean * 0.55
-    return dict(hip_bob=lean * 0.7, lean=lean, thighL=-knee, shinL=knee * 1.7, thighR=-knee * 0.5 + 8, shinR=knee * 1.3,
+    return dict(hip_bob=lean * 0.35, lean=lean, thighL=-knee, shinL=knee * 1.7, thighR=-knee * 0.5 + 8, shinR=knee * 1.3,
                 armL_u=aw - lean, armL_f=-18, armR_u=aw - lean + 10, armR_f=-24, prop=('bucket', tilt, water),
                 head=0, splash=0.6 < u < 0.67)
 
@@ -202,7 +202,7 @@ def reach(t):
         k = ease((u - 0.45) / 0.25); arm = -15 - 115 * k; lean = 65 - 45 * k; fish = True
     else:
         k = ease((u - 0.7) / 0.3); arm = -130 + 30 * math.sin(k * 6); lean = 20; fish = True
-    return dict(hip_bob=70, lean=lean, thighL=-80, shinL=95, thighR=-60, shinR=110, armL_u=arm - lean, armL_f=-10,
+    return dict(overboard=True, hip_bob=70, lean=lean, thighL=-80, shinL=95, thighR=-60, shinR=110, armL_u=arm - lean, armL_f=-10,
                 armR_u=-20 - lean, armR_f=-20, prop=('fish', 25 * math.sin(t * 18)) if fish else None, head=0)
 
 
@@ -214,14 +214,14 @@ def sit(t):
 
 def slump(t):
     b = math.sin(t * TAU / 4.5)
-    return dict(seat=True, hip_bob=58, lean=30 + 2 * b, thighL=-60, shinL=40, thighR=-70, shinR=60, armL_u=-40, armL_f=-60,
+    return dict(seat=True, hip_bob=58, lean=30 + 2 * b, thighL=-86, shinL=86, thighR=-80, shinR=84, armL_u=-40, armL_f=-60,
                 armR_u=-38, armR_f=-55, prop=None, head=25)
 
 
 def lie(t):
     """Lying on the back along the deck, head toward -x (facing direction is +x)."""
     b = math.sin(t * TAU / 4.0)
-    return dict(hip_bob=112, lean=-86, thighL=-90, shinL=0, thighR=-86, shinR=6, armL_u=6, armL_f=-6, armR_u=10,
+    return dict(hip_bob=100, lean=-86, thighL=-90, shinL=0, thighR=-86, shinR=6, armL_u=6, armL_f=-6, armR_u=10,
                 armR_f=-4, prop=None, head=-8 + 2 * b)
 
 
@@ -269,6 +269,10 @@ class Actor:
         self.flip = spec.get('flip', False)
         self.scale = spec.get('scale', 1.0)
         self.actions = spec.get('actions', [[0, 'idle']])
+
+    def shift(self, dx):
+        self.x0 += dx
+        self.actions = [[a[0], a[1], a[2] + dx] + list(a[3:]) if a[1] == 'walk' and len(a) > 2 else a for a in self.actions]
 
     def state(self, t):
         x = self.x0

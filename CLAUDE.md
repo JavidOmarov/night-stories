@@ -49,6 +49,14 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
 6. **Look before rendering.** `python3 -m engine.build episodes/<id>.json --stills` writes one
    frame per scene to `out/<id>/sNN_*.png`. Open them (Read). Fix anything clipped, overlapping,
    floating, broken poses, unreadable captions. Repeat until every frame is clean.
+6a. **Physics check.** The build measures every pose of every character over the whole scene
+   (`engine/fit.py`) and shifts characters so they stay on the walkable area, out of solid
+   objects and apart from each other; it prints `[fit] …` lines. A line saying "still overlap"
+   or "below the floor" is a defect: fix the scene (fewer actors, different x, wide shot, other
+   pose) and build again until no such line remains. New environments must define their walkable
+   area and solid objects and call `fit_actors` the way `Sea.__init__` does; new poses must keep
+   `pose_extents(...)[3]` (lowest point) ≤ 12 px, except deliberate over-the-side actions marked
+   `overboard=True`.
 6b. **Quality bar (Javid: "every video must be this detailed and beautiful").** Before the full
    render, open `reference/*.jpg` (the approved look) next to your stills and check every item.
    Do not publish until all pass; if a new environment looks flatter or emptier than the
