@@ -65,12 +65,33 @@ def _fish(ctx, wiggle):
     ctx.restore()
 
 
+def _bottle(ctx, level=0.6, tilt=0):
+    ctx.save()
+    ctx.rotate(math.radians(tilt))
+    ctx.new_path()
+    ctx.move_to(-16, 0); ctx.line_to(16, 0); ctx.line_to(16, 62); ctx.curve_to(16, 70, -16, 70, -16, 62); ctx.close_path()
+    ctx.set_source_rgba(0.85, 0.93, 1, 0.55); ctx.fill_preserve()
+    ctx.set_source_rgba(*OUT); ctx.set_line_width(3.5); ctx.stroke()
+    if level > 0:
+        ctx.rectangle(-13, 66 - 62 * level, 26, 62 * level - 2)
+        ctx.set_source_rgba(0.3, 0.6, 0.9, 0.85); ctx.fill()
+    ctx.rectangle(-8, -10, 16, 10); ctx.set_source_rgba(*hexc('#2f6fb3')); ctx.fill_preserve()
+    ctx.set_source_rgba(*OUT); ctx.stroke()
+    ctx.restore()
+
+
 def draw_person(ctx, x, foot_y, pose, who='jose', flip=False, scale=1.0, key=None):
     o = OUTFITS.get(who, OUTFITS['generic'])
     thigh, shin, up, fore, torso_h = 62, 60, 52, 50, 110
     ctx.save()
     ctx.translate(x, foot_y)
     ctx.scale(-scale if flip else scale, scale)
+    if pose.get('seat'):
+        # wooden crate to sit on
+        ctx.rectangle(-58, -50, 76, 50)
+        ctx.set_source_rgba(*hexc('#9a6b43')); ctx.fill_preserve()
+        ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+        ctx.move_to(-58, -25); ctx.line_to(18, -25); ctx.set_line_width(3); ctx.stroke()
     ctx.translate(0, -(thigh + shin) + pose['hip_bob'])
 
     def leg(th, sh):
@@ -101,6 +122,8 @@ def draw_person(ctx, x, foot_y, pose, who='jose', flip=False, scale=1.0, key=Non
                 _radio(ctx)
             elif kind == 'fish':
                 _fish(ctx, prop[1])
+            elif kind == 'bottle':
+                _bottle(ctx, prop[1] if len(prop) > 1 else 0.6, prop[2] if len(prop) > 2 else 0)
         ctx.restore()
 
     leg(pose['thighR'], pose['shinR'])
@@ -185,13 +208,13 @@ def reach(t):
 
 def sit(t):
     b = math.sin(t * TAU / 3.5)
-    return dict(hip_bob=58, lean=6 + b, thighL=-88, shinL=88, thighR=-82, shinR=86, armL_u=-30, armL_f=-40,
+    return dict(seat=True, hip_bob=58, lean=6 + b, thighL=-88, shinL=88, thighR=-82, shinR=86, armL_u=-30, armL_f=-40,
                 armR_u=-25, armR_f=-40, prop=None, head=b * 2)
 
 
 def slump(t):
     b = math.sin(t * TAU / 4.5)
-    return dict(hip_bob=58, lean=30 + 2 * b, thighL=-60, shinL=40, thighR=-70, shinR=60, armL_u=-40, armL_f=-60,
+    return dict(seat=True, hip_bob=58, lean=30 + 2 * b, thighL=-60, shinL=40, thighR=-70, shinR=60, armL_u=-40, armL_f=-60,
                 armR_u=-38, armR_f=-55, prop=None, head=25)
 
 
@@ -208,7 +231,22 @@ def wave_arms(t):
                 armR_u=-150 - 25 * s, armR_f=-10, prop=None, head=-10, mouth=1 if s > 0 else 0)
 
 
-CYCLES = dict(idle=idle, walk=walk, bail=bail, radio=radio, reach=reach, sit=sit, slump=slump, lie=lie, wave=wave_arms)
+def drink(t):
+    """Lift a bottle to the mouth, tip it, lower it."""
+    u = (t % 3.0) / 3.0
+    if u < 0.25:
+        k = ease(u / 0.25)
+    elif u < 0.7:
+        k = 1
+    else:
+        k = 1 - ease((u - 0.7) / 0.3)
+    head = -18 * k
+    return dict(seat=True, hip_bob=58, lean=4 - 6 * k, thighL=-88, shinL=88, thighR=-82, shinR=86, armL_u=-40 - 95 * k,
+                armL_f=-60 - 40 * k, armR_u=-25, armR_f=-40, prop=('bottle', 0.6 - 0.3 * k, 120 * k + 180 * (1 - k)),
+                head=head)
+
+
+CYCLES = dict(drink=drink, idle=idle, walk=walk, bail=bail, radio=radio, reach=reach, sit=sit, slump=slump, lie=lie, wave=wave_arms)
 
 
 def _mix(a, b, k):

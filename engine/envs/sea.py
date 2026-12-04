@@ -1,6 +1,6 @@
 """Open-sea environment: night / storm / day / dusk, wide or close shot, boat with crew on deck."""
 import math, random
-from ..core import W, H, TAU, hexc, OUT, ease, lerp
+from ..core import W, H, TAU, hexc, OUT, ease, lerp, font, YEL
 from ..rig import Actor, draw_person, HAND
 
 random.seed(7)
@@ -12,6 +12,7 @@ PAL = {
     'night': dict(sky=('#0c1222', '#26365a'), sea=('#1a2742', '#070b16'), line=(0.55, 0.68, 0.9, 0.55), amp=1.0),
     'storm': dict(sky=('#090c15', '#1f2738'), sea=('#1b2538', '#05080f'), line=(0.6, 0.72, 0.88, 0.6), amp=2.1),
     'day': dict(sky=('#4ea6df', '#cdeaf6'), sea=('#3f8fc6', '#0f3f6b'), line=(1, 1, 1, 0.55), amp=0.8),
+    'overcast': dict(sky=('#5d6b7d', '#a9b4bf'), sea=('#3d5a73', '#132536'), line=(0.9, 0.95, 1, 0.5), amp=1.1),
     'dusk': dict(sky=('#2b2d5c', '#f2905e'), sea=('#4d4f88', '#14173a'), line=(1, 0.85, 0.7, 0.5), amp=0.9),
 }
 
@@ -61,7 +62,7 @@ def _sea(ctx, t, horizon, rows, amp0, pal, a, b):
         ctx.stroke()
 
 
-def _boat(ctx, s, t, lamp=None, deck_water=0, crew=None):
+def _boat(ctx, s, t, lamp=None, deck_water=0, crew=None, props=None):
     ctx.save()
     ctx.scale(s, s)
     ctx.new_path()
@@ -107,9 +108,93 @@ def _boat(ctx, s, t, lamp=None, deck_water=0, crew=None):
             ctx.line_to(x, -132 - deck_water + 6 * math.sin(x / 40 + t * 5)); x += 10
         ctx.line_to(440, -132); ctx.close_path()
         ctx.set_source_rgba(0.35, 0.6, 0.85, 0.55); ctx.fill()
+    if props:
+        props(ctx)
     if crew:
         crew(ctx)
     ctx.restore()
+
+
+PROP_POS = {}
+
+
+def _prop(ctx, p, t):
+    """Deck props, drawn in boat space (deck surface at y=-132). Records an anchor for callouts."""
+    kind, x = p['kind'], p.get('x', 0)
+    y = -132
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(p.get('scale', 1), p.get('scale', 1))
+    ctx.set_line_width(4)
+    if kind == 'bucket':
+        f0, f1 = p.get('fill', [0, 0])
+        lvl = p.get('level', 0.15) + (0.75 - p.get('level', 0.15)) * ease((t - f0) / max(0.1, f1 - f0)) if f1 > f0 else p.get('level', 0.4)
+        ctx.new_path(); ctx.move_to(-46, -96); ctx.line_to(46, -96); ctx.line_to(36, 0); ctx.line_to(-36, 0); ctx.close_path()
+        ctx.set_source_rgba(*hexc('#8a96a8')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        h = 90 * lvl
+        top_w = 36 + 10 * lvl
+        ctx.new_path(); ctx.move_to(-top_w + 4, -h); ctx.line_to(top_w - 4, -h); ctx.line_to(32, -4); ctx.line_to(-32, -4); ctx.close_path()
+        ctx.set_source_rgba(0.3, 0.6, 0.9, 0.9); ctx.fill()
+        ctx.set_source_rgba(1, 1, 1, 0.7); ctx.set_line_width(3)
+        for i in range(3):  # ripples from drops
+            ph = (t * 1.3 + i * 0.33) % 1
+            ctx.save(); ctx.translate(-18 + i * 18, -h); ctx.scale(1, 0.3); ctx.arc(0, 0, 4 + 16 * ph, 0, TAU); ctx.restore()
+            ctx.set_source_rgba(1, 1, 1, 0.7 * (1 - ph)); ctx.stroke()
+        anchor = (0, -100)
+    elif kind == 'jug':
+        lvl = p.get('level', 0.5)
+        ctx.new_path(); ctx.move_to(-30, -100); ctx.line_to(30, -100); ctx.curve_to(40, -100, 40, 0, 30, 0); ctx.line_to(-30, 0)
+        ctx.curve_to(-40, 0, -40, -100, -30, -100); ctx.close_path()
+        ctx.set_source_rgba(0.85, 0.93, 1, 0.6); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.rectangle(-30, -6 - 88 * lvl, 60, 88 * lvl); ctx.set_source_rgba(0.3, 0.6, 0.9, 0.85); ctx.fill()
+        ctx.rectangle(-12, -118, 24, 18); ctx.set_source_rgba(*hexc('#2f6fb3')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        anchor = (0, -120)
+    elif kind == 'icebox':
+        ctx.rectangle(-90, -110, 180, 110); ctx.set_source_rgba(*hexc('#eef0f2')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.rectangle(-98, -128, 196, 22); ctx.set_source_rgba(*hexc('#4a7fb5')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        anchor = (0, -130)
+    elif kind == 'fish':
+        for i in range(p.get('count', 3)):
+            ctx.save(); ctx.translate(-40 + i * 34, -12 - (i % 2) * 10); ctx.rotate(math.radians(90 + 10 * math.sin(t * 6 + i)))
+            ctx.save(); ctx.scale(2.2, 1); ctx.arc(0, 0, 12, 0, TAU); ctx.restore()
+            ctx.set_source_rgba(*hexc('#9fc3d6')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke()
+            ctx.restore()
+        anchor = (0, -40)
+    elif kind == 'turtle':
+        ctx.save(); ctx.scale(1.6, 0.8); ctx.arc(0, -40, 56, math.pi, 0); ctx.close_path(); ctx.restore()
+        ctx.set_source_rgba(*hexc('#5b8a4a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.arc(96 + 3 * math.sin(t * 2), -18, 18, 0, TAU); ctx.set_source_rgba(*hexc('#8fb07a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        anchor = (0, -60)
+    elif kind == 'bird':
+        bob = 3 * math.sin(t * 4)
+        ctx.save(); ctx.translate(0, -40 + bob); ctx.scale(1.4, 1); ctx.arc(0, 0, 18, 0, TAU); ctx.restore()
+        ctx.set_source_rgba(*hexc('#e9ecef')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.arc(22, -58 + bob, 11, 0, TAU); ctx.set_source_rgba(*hexc('#e9ecef')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.move_to(32, -58 + bob); ctx.line_to(46, -54 + bob); ctx.set_source_rgba(*hexc('#f2a93b')); ctx.set_line_width(5); ctx.stroke()
+        anchor = (0, -80)
+    else:
+        anchor = (0, -60)
+    if p.get('label'):
+        PROP_POS[p['label']] = ctx.user_to_device(*anchor)
+    ctx.restore()
+
+
+def callout(ctx, text, ax, ay, alpha, side=1):
+    """Infographic label: dot on the object, leader line, dark pill with yellow text."""
+    font(ctx, 34)
+    w = ctx.text_extents(text).x_advance + 44
+    lx = ax + side * 140
+    lx = min(max(lx, 30 + w / 2), W - 30 - w / 2)
+    ly = ay - 170
+    ctx.set_source_rgba(*YEL[:3], alpha); ctx.set_line_width(4)
+    ctx.set_dash([10, 8]); ctx.move_to(ax, ay); ctx.line_to(lx, ly + 26); ctx.stroke(); ctx.set_dash([])
+    ctx.arc(ax, ay, 9, 0, TAU); ctx.fill()
+    x, y, h = lx - w / 2, ly - 26, 54
+    ctx.new_path(); ctx.arc(x + h / 2, y + h / 2, h / 2, math.pi / 2, 3 * math.pi / 2)
+    ctx.arc(x + w - h / 2, y + h / 2, h / 2, -math.pi / 2, math.pi / 2); ctx.close_path()
+    ctx.set_source_rgba(0.06, 0.07, 0.10, 0.88 * alpha); ctx.fill_preserve()
+    ctx.set_source_rgba(*YEL[:3], alpha); ctx.set_line_width(3); ctx.stroke()
+    ctx.move_to(lx - (w - 44) / 2, y + 38); ctx.show_text(text)
 
 
 class Sea:
@@ -127,6 +212,8 @@ class Sea:
 
     def ambience(self):
         out = [('sea', 0.35 if self.time != 'storm' else 0.6)]
+        if self.s.get('rain') and self.time != 'storm':
+            out.append(('rain', 0.12))
         if self.time == 'storm':
             out += [('rain', 0.2)] + [('thunder', lt) for lt in self.lightning]
         return out
@@ -205,17 +292,24 @@ class Sea:
         ctx.save()
         ctx.translate(bx, by + (18 if shot == 'wide' else 30))
         ctx.rotate(ang)
-        _boat(ctx, bscale, t, lamp, level, crew)
+        props = self.s.get('props', [])
+        _boat(ctx, bscale, t, lamp, level, crew, (lambda c: [_prop(c, p, t) for p in props]) if props else None)
         ctx.restore()
         _sea(ctx, t, horizon, rows, amp0, pal, boat_row, rows)
-        if self.time == 'storm':
-            ctx.set_source_rgba(0.75, 0.82, 0.95, 0.35); ctx.set_line_width(2.5)
+        if self.time == 'storm' or self.s.get('rain'):
+            ctx.set_source_rgba(0.75, 0.82, 0.95, 0.35 if self.time == 'storm' else 0.3); ctx.set_line_width(2.5)
             for (x, y, s) in RAIN:
                 yy = (y + t * 1500 * s) % (H + 200) - 100
                 xx = (x - t * 380 * s) % (W + 600) - 300
                 ctx.move_to(xx, yy); ctx.line_to(xx - 14, yy + 56)
             ctx.stroke()
         ctx.restore()
+        for c in self.s.get('callouts', []):
+            t0, t1 = c.get('t', [0.3, self.dur])
+            a = ease((t - t0) / 0.3) * (1 - ease((t - (t1 - 0.3)) / 0.3))
+            if a > 0 and c['label'] in PROP_POS:
+                ax, ay = PROP_POS[c['label']]
+                callout(ctx, c['text'], ax, ay, a, c.get('side', 1))
         # splashes in device space
         for i, (a, (x, pose)) in enumerate(states):
             if pose.get('splash') and i in HAND:

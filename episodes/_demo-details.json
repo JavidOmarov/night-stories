@@ -1,0 +1,43 @@
+{
+  "id": "demo-details",
+  "title": "demo", "caption": "demo", "tags": [],
+  "voice": "am_michael", "speed": 0.92,
+  "scenes": [
+    {
+      "env": "sea", "time": "day", "shot": "close", "zoom": [1.0, 1.06],
+      "props": [
+        {"kind": "turtle", "x": -180, "label": "turtle"},
+        {"kind": "fish", "x": 40, "count": 3, "label": "fish"},
+        {"kind": "bird", "x": 420, "label": "bird"}
+      ],
+      "callouts": [
+        {"label": "fish", "text": "RAW FISH", "t": [0.6, 2.6], "side": -1},
+        {"label": "turtle", "text": "SEA TURTLES", "t": [2.0, 4.2], "side": 1},
+        {"label": "bird", "text": "SEABIRDS", "t": [3.4, 6.0], "side": -1}
+      ],
+      "actors": [
+        {"who": "ezequiel", "x": -380, "actions": [[0, "sit"]]},
+        {"who": "jose", "x": 280, "actions": [[0, "reach"]]}
+      ],
+      "lines": ["To survive, they eat raw fish, turtles and birds."],
+      "red": ["raw"], "tail": 1.6
+    },
+    {
+      "env": "sea", "time": "overcast", "shot": "close", "rain": true, "zoom": [1.04, 1.12],
+      "props": [
+        {"kind": "bucket", "x": 120, "fill": [0.2, 4.5], "label": "bucket"},
+        {"kind": "jug", "x": 260, "level": 0.55, "label": "jug"}
+      ],
+      "callouts": [
+        {"label": "bucket", "text": "CATCHING RAIN", "t": [0.5, 3.4], "side": -1},
+        {"label": "jug", "text": "STORED WATER", "t": [3.0, 6.0], "side": 1}
+      ],
+      "actors": [
+        {"who": "jose", "x": -160, "actions": [[0, "drink"]]},
+        {"who": "ezequiel", "x": 420, "flip": true, "actions": [[0, "sit"]]}
+      ],
+      "lines": ["Every time it rains, they catch the water,", "and save it for the dry days."],
+      "red": ["rains"], "tail": 1.2
+    }
+  ]
+}

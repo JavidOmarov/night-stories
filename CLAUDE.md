@@ -26,6 +26,19 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
    slump, lie, wave, idle) — add a new cycle to `rig.py` if the story needs one (dig, crawl, climb…).
    Characters stay in the middle third of the frame; captions sit at y≈1240 (wide) / 1520 (close),
    keep them clear of the action.
+5b. **Show what is said.** Every line that names an object, action, place, number or method must
+   have a matching visual in the same scene, timed to that line:
+   - objects → `props` (sea: `bucket` with `fill`, `jug`, `icebox`, `fish`, `turtle`, `bird`; add new
+     prop kinds to the env's `_prop()` when needed);
+   - actions → an actor action (`drink`, `reach`, `bail`, `radio`, …; add new cycles to `rig.py`);
+   - "what is this / how much" → `callouts` (yellow label + dashed leader to a prop's `label`),
+     e.g. `{"label": "bucket", "text": "CATCHING RAIN", "t": [0.5, 3.4]}`; numbers and distances
+     as callouts or on-screen counters;
+   - weather mentioned (rain, wind, sun) → env params (`rain: true`, `time: "overcast"`…).
+   If the sources say HOW something was done (what they stored water in, what tool), draw exactly
+   that. If the sources do not say, draw a neutral generic version and do not let the narration
+   claim details that are not in the sources. Sitting poses (`sit`, `slump`, `drink`) draw their
+   own crate. Example: `episodes/_demo-details.json` (not a real episode; never publish it).
 6. **Look before rendering.** `python3 -m engine.build episodes/<id>.json --stills` writes one
    frame per scene to `out/<id>/sNN_*.png`. Open them (Read). Fix anything clipped, overlapping,
    floating, broken poses, unreadable captions. Repeat until every frame is clean.
@@ -68,11 +81,13 @@ Never publish an episode whose facts were not checked in step 3, or whose stills
   "sources": ["https://…"],
   "scenes": [
     {
-      "env": "sea", "time": "night|storm|day|dusk", "shot": "wide|close",
+      "env": "sea", "time": "night|storm|day|dusk|overcast", "shot": "wide|close", "rain": false,
       "chapter": "THE STORM",            // optional pill at scene start
       "zoom": [1.0, 1.08],               // camera zoom over the scene
       "lamp": true, "drift": 6,           // env-specific extras
       "deck_water": [t_start, t_end, level],
+      "props": [{"kind": "bucket", "x": 120, "fill": [0.2, 4.5], "label": "bucket"}],
+      "callouts": [{"label": "bucket", "text": "CATCHING RAIN", "t": [0.5, 3.4], "side": -1}],
       "lightning": [0.9, 5.2],
       "actors": [{"who": "jose|ezequiel|rescuer|generic", "x": -80, "flip": false,
                   "actions": [[0, "walk", 150], [2.4, "bail"]]}],
