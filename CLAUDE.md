@@ -49,6 +49,23 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
 6. **Look before rendering.** `python3 -m engine.build episodes/<id>.json --stills` writes one
    frame per scene to `out/<id>/sNN_*.png`. Open them (Read). Fix anything clipped, overlapping,
    floating, broken poses, unreadable captions. Repeat until every frame is clean.
+6b. **Quality bar (Javid: "every video must be this detailed and beautiful").** Before the full
+   render, open `reference/*.jpg` (the approved look) next to your stills and check every item.
+   Do not publish until all pass; if a new environment looks flatter or emptier than the
+   references, improve it before rendering — taking longer is fine, publishing something
+   weaker is not.
+   - [ ] Every scene has a recognisable, layered world (sky/background, midground, surface with
+         texture) — no flat empty backgrounds; same palette family and outline weight as reference.
+   - [ ] Something moves in every shot (water, rain, snow, dust, light, flames, breathing).
+   - [ ] Characters act out the line (not standing idle while the narration describes action);
+         nobody floats, clips through objects or leaves the frame.
+   - [ ] Every object, action, number or method the narrator names is on screen while it is said
+         (props / callouts / counters / cutaways, see 5b).
+   - [ ] At least 2 cutaway close-ups and at least 2 callouts per episode; at least one chapter pill.
+   - [ ] Shot variety: wide and close shots alternate; no two consecutive scenes look the same.
+   - [ ] Captions readable and clear of faces, props and callouts; hook on screen in the first 2 s.
+   - [ ] Any new environment or prop added today is as detailed as the sea and the turtle/bucket
+         references (outlines, shading, texture lines, small animated details).
 7. **Render.** `python3 -m engine.build episodes/<id>.json` → `out/<id>/<id>.mp4`, `cover.jpg`,
    `meta.json`. Check duration 30–150 s and that the file is < 95 MB.
 8. Copy to `videos/<id>.mp4` and `videos/<id>.jpg`, commit (`episodes/`, `videos/`, any engine
