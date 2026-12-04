@@ -83,7 +83,7 @@ def render_scene(args):
     sc = ep['scenes'][si]
     env = ENVS[sc['env']](sc, tl['dur'])
     caps = chunk_captions(tl['segs'], sc.get('red', []))
-    cap_y = sc.get('caption_y', 1240 if sc.get('shot', 'wide') == 'wide' else 1520)
+    cap_y = sc.get('caption_y', 1560)
     hook_until = None
     if si == 0 and ep.get('hook'):
         hs = [s for s in tl['segs'] if s['hook']]
@@ -120,7 +120,7 @@ def render_scene(args):
         if last and ep.get('end_pill'):
             te = tl['dur'] - 2.0
             if t > te:
-                pill(ctx, ep['end_pill'], W / 2, 960, ease((t - te) / 0.3), 52)
+                pill(ctx, ep['end_pill'], W / 2, 640, ease((t - te) / 0.3), 52)
         fade(ctx, t, tl['dur'], 0.25 if si else 0.0, 0.25 if not last else 0.5)
 
     if stills:

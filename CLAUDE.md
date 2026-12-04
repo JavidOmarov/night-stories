@@ -24,7 +24,7 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
    palette, 4–5 px dark outlines, everything moves a little (water, light, dust, snow, breathing),
    camera slowly zooms/pans, characters act with the rig cycles (walk, bail, radio, reach, sit,
    slump, lie, wave, idle) — add a new cycle to `rig.py` if the story needs one (dig, crawl, climb…).
-   Characters stay in the middle third of the frame; captions sit at y≈1240 (wide) / 1520 (close),
+   Characters stay in the middle third of the frame; captions sit at y≈1560 (below the action),
    keep them clear of the action.
 5b. **Show what is said.** Every line that names an object, action, place, number or method must
    have a matching visual in the same scene, timed to that line:
