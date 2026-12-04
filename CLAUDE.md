@@ -35,6 +35,13 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
      e.g. `{"label": "bucket", "text": "CATCHING RAIN", "t": [0.5, 3.4]}`; numbers and distances
      as callouts or on-screen counters;
    - weather mentioned (rain, wind, sun) → env params (`rain: true`, `time: "overcast"`…).
+   - **cutaways**: when a line is about one object or method (the bucket they caught rain in, a
+     note, a knife, a radio, food), cut to a close-up of it for that line with `cuts`:
+     `{"line": 0, "detail": {"prop": "bucket", "surface": "deck|wood|table|floor|sand|rock|snow|metal",
+     "bg": "sea_day|sea_overcast|sea_night|storm|cave|snow|jungle|desert|indoor", "fill": [0, 1],
+     "rain": true, "text": "CATCHING RAIN", "scale": 3.4}}` (or `"t": [a, b]` seconds instead of
+     `line`). Use 2–4 cutaways per episode; new objects → add a kind to `_prop()` in `envs/sea.py`
+     (it is shared by `envs/detail.py`), drawn around 100 px tall at scale 1, base at y=-132.
    If the sources say HOW something was done (what they stored water in, what tool), draw exactly
    that. If the sources do not say, draw a neutral generic version and do not let the narration
    claim details that are not in the sources. Sitting poses (`sit`, `slump`, `drink`) draw their
@@ -89,6 +96,8 @@ Never publish an episode whose facts were not checked in step 3, or whose stills
       "props": [{"kind": "bucket", "x": 120, "fill": [0.2, 4.5], "label": "bucket"}],
       "callouts": [{"label": "bucket", "text": "CATCHING RAIN", "t": [0.5, 3.4], "side": -1}],
       "lightning": [0.9, 5.2],
+      "cuts": [{"line": 0, "detail": {"prop": "bucket", "surface": "deck", "bg": "sea_overcast",
+                "fill": [0, 1], "rain": true, "text": "CATCHING RAIN"}}],
       "actors": [{"who": "jose|ezequiel|rescuer|generic", "x": -80, "flip": false,
                   "actions": [[0, "walk", 150], [2.4, "bail"]]}],
       "lines": [{"say": "Four hundred thirty-eight days, lost at sea.", "hook": true},

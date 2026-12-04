@@ -11,6 +11,7 @@ from scipy.signal import butter, sosfilt
 
 from .core import W, H, FPS, RED, WHITE, draw_captions, hook, pill, vignette, fade, ease
 from .envs import ENVS
+from .envs.detail import Detail
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 24000
@@ -88,13 +89,26 @@ def render_scene(args):
         hs = [s for s in tl['segs'] if s['hook']]
         hook_until = (hs[-1]['end'] + 0.2) if hs else 2.8
     frames = int(round(tl['dur'] * FPS))
+    # detail cutaways: {"line": i, "detail": {...}} or {"t": [a, b], "detail": {...}}
+    cuts = []
+    for c in sc.get('cuts', []):
+        if 'line' in c:
+            sg = tl['segs'][c['line']]
+            a, b = max(0.0, sg['start'] - 0.1), min(tl['dur'], sg['end'] + 0.15)
+        else:
+            a, b = c['t']
+        cuts.append((a, b, Detail(c['detail'], b - a)))
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     last = si == len(ep['scenes']) - 1
 
     def frame(f):
         t = f / FPS
         ctx = cairo.Context(surf)
-        env.draw(ctx, t)
+        cut = next((c for c in cuts if c[0] <= t < c[1]), None)
+        if cut:
+            cut[2].draw(ctx, t - cut[0])
+        else:
+            env.draw(ctx, t)
         vignette(ctx)
         if hook_until:
             hook(ctx, t, ep['hook'], hook_until)
@@ -102,7 +116,7 @@ def render_scene(args):
             a = ease(t / 0.3) * (1 - ease((t - 2.4) / 0.4))
             if a > 0:
                 pill(ctx, sc['chapter'], W / 2, 300, a)
-        draw_captions(ctx, t, caps, cap_y)
+        draw_captions(ctx, t, caps, 1690 if cut else cap_y)
         if last and ep.get('end_pill'):
             te = tl['dur'] - 2.0
             if t > te:

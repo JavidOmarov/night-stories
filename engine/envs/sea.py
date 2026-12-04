@@ -129,8 +129,10 @@ def _prop(ctx, p, t):
     if kind == 'bucket':
         f0, f1 = p.get('fill', [0, 0])
         lvl = p.get('level', 0.15) + (0.75 - p.get('level', 0.15)) * ease((t - f0) / max(0.1, f1 - f0)) if f1 > f0 else p.get('level', 0.4)
+        ctx.new_path(); ctx.arc(0, -96, 46, math.pi, 0); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke(); ctx.set_line_width(4)
         ctx.new_path(); ctx.move_to(-46, -96); ctx.line_to(46, -96); ctx.line_to(36, 0); ctx.line_to(-36, 0); ctx.close_path()
         ctx.set_source_rgba(*hexc('#8a96a8')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.rectangle(-46, -100, 92, 8); ctx.set_source_rgba(*hexc('#b7c1cf')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
         h = 90 * lvl
         top_w = 36 + 10 * lvl
         ctx.new_path(); ctx.move_to(-top_w + 4, -h); ctx.line_to(top_w - 4, -h); ctx.line_to(32, -4); ctx.line_to(-32, -4); ctx.close_path()
@@ -161,10 +163,25 @@ def _prop(ctx, p, t):
             ctx.restore()
         anchor = (0, -40)
     elif kind == 'turtle':
-        ctx.save(); ctx.scale(1.6, 0.8); ctx.arc(0, -40, 56, math.pi, 0); ctx.close_path(); ctx.restore()
+        sw = 8 * math.sin(t * 2.4)
+        for fx, fy, ang in ((-60, -14, 200 + sw), (60, -14, -20 - sw), (-44, -6, 160 - sw), (44, -6, 20 + sw)):
+            ctx.save(); ctx.translate(fx, fy); ctx.rotate(math.radians(ang)); ctx.scale(1.9, 0.7)
+            ctx.arc(14, 0, 14, 0, TAU); ctx.restore()
+            ctx.set_source_rgba(*hexc('#8fb07a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.save(); ctx.scale(1.6, 0.85); ctx.arc(0, -10, 56, math.pi, 0); ctx.close_path(); ctx.restore()
         ctx.set_source_rgba(*hexc('#5b8a4a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
-        ctx.arc(96 + 3 * math.sin(t * 2), -18, 18, 0, TAU); ctx.set_source_rgba(*hexc('#8fb07a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
-        anchor = (0, -60)
+        ctx.set_line_width(3); ctx.set_source_rgba(*hexc('#3f6b35'))
+        for cx_, cy_, r_ in ((0, -40, 18), (-44, -26, 14), (44, -26, 14), (-22, -14, 10), (22, -14, 10)):
+            ctx.new_path()
+            for k in range(6):
+                ang = k * TAU / 6
+                (ctx.move_to if k == 0 else ctx.line_to)(cx_ + r_ * math.cos(ang), cy_ + r_ * 0.7 * math.sin(ang))
+            ctx.close_path(); ctx.stroke()
+        hx = 104 + 4 * math.sin(t * 2)
+        ctx.save(); ctx.translate(hx, -22); ctx.scale(1.3, 1); ctx.arc(0, 0, 20, 0, TAU); ctx.restore()
+        ctx.set_source_rgba(*hexc('#8fb07a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+        ctx.arc(hx + 10, -28, 3.5, 0, TAU); ctx.set_source_rgba(*OUT); ctx.fill()
+        anchor = (0, -70)
     elif kind == 'bird':
         bob = 3 * math.sin(t * 4)
         ctx.save(); ctx.translate(0, -40 + bob); ctx.scale(1.4, 1); ctx.arc(0, 0, 18, 0, TAU); ctx.restore()
