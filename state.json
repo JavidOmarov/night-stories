@@ -1,4 +1,7 @@
 {
-  "next_index": 0,
-  "published": []
+  "next_index": 1,
+  "published": [
+    {"id": "alvarenga-p1", "date": "2026-12-04", "youtube_video_id": "dwuunIx8QC4", "instagram_media_id": null}
+  ],
+  "pending_instagram": ["alvarenga-p1"]
 }

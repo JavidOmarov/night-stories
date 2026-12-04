@@ -41,8 +41,13 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
    - YouTube: `execute_action` connector `youtube`, action `upload_video`, params `video_url`,
      `title` (≤ 100 chars, contains `#shorts`), `description` (caption + sources), `tags`,
      `category_id: "24"`, `made_for_kids: false`, `privacy_status: "public"`.
-   If either platform fails, retry once; if it still fails, leave `next_index` unchanged for that
-   platform's retry next run and report the error.
+   Accounts: find them with `get_connectors` (YouTube channel = Curious Edge, account 152805).
+   If Instagram is not connected in Windsor yet, skip it and add the id to `pending_instagram`.
+   Once Instagram is connected, also publish the OLDEST id in `pending_instagram` (at most one
+   backlog episode per run, before today's) and remove it from the list.
+   If a platform call fails, retry once; if it still fails, add the id to that platform's pending
+   list (`pending_instagram` / `pending_youtube`) and report the error. Never upload the same
+   episode twice to one platform: check `published` first.
 10. Update `state.json`: append `{id, date, instagram_media_id, youtube_video_id}` to `published`,
     increment `next_index`. Commit and push.
 11. Final message: episode id, both links/ids, anything that went wrong.
