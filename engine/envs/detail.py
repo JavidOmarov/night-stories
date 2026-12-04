@@ -129,7 +129,7 @@ class Detail:
             a = ease((t - 0.15) / 0.3)
             font(ctx, 46)
             w = ctx.text_extents(s['text']).x_advance + 60
-            x, y, h = W / 2 - w / 2, 360, 72
+            x, y, h = W / 2 - w / 2, 440, 72
             ctx.new_path(); ctx.arc(x + h / 2, y + h / 2, h / 2, math.pi / 2, 3 * math.pi / 2)
             ctx.arc(x + w - h / 2, y + h / 2, h / 2, -math.pi / 2, math.pi / 2); ctx.close_path()
             ctx.set_source_rgba(0.06, 0.07, 0.10, 0.88 * a); ctx.fill_preserve()

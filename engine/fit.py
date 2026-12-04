@@ -25,11 +25,12 @@ def pose_extents(pose, who, flip=False, scale=1.0):
     return ext
 
 
-def actor_span(actor, dur, step=0.1):
+def actor_span(actor, dur, step=0.1, until=None):
     """Union of horizontal extents relative to the actor's x, the lowest point, over the scene."""
     lo, hi, low_y, over = 1e9, -1e9, -1e9, False
     t = 0.0
-    while t <= dur + 1e-6:
+    end = dur if until is None else min(dur, until)
+    while t <= end + 1e-6:
         x, pose = actor.state(t)
         if pose.get('overboard'):
             over = True  # reaching over the side: the arm may leave the deck, the body may not
@@ -41,13 +42,13 @@ def actor_span(actor, dur, step=0.1):
     return lo, hi, low_y, over
 
 
-def fit_actors(actors, dur, area, blocked=(), floor_tolerance=12):
+def fit_actors(actors, dur, area, blocked=(), floor_tolerance=12, untils=None):
     """area: (xmin, xmax) walkable range; blocked: list of (x0, x1) solid ranges (e.g. cabin).
     Shifts whole actors (all their x positions) as needed. Returns notes."""
     notes = []
     spans = []
-    for a in actors:
-        lo, hi, low_y, over = actor_span(a, dur)
+    for ai, a in enumerate(actors):
+        lo, hi, low_y, over = actor_span(a, dur, until=(untils[ai] if untils else None))
         shift = 0.0
         if over:
             # put the body right at the rail on the side it faces, so the arm clears the hull
@@ -68,30 +69,53 @@ def fit_actors(actors, dur, area, blocked=(), floor_tolerance=12):
         if low_y > floor_tolerance:
             notes.append(f'{a.who}: something reaches {low_y:.0f}px below the floor (pose too low)')
         spans.append([lo + shift, hi + shift, a])
-    # separate overlapping characters: push pairs apart, keep everyone inside the area
-    spans.sort(key=lambda sp: sp[0])
-    moved = {id(sp[2]): 0.0 for sp in spans}
-    for _ in range(40):
+    # separate characters that overlap AT THE SAME MOMENT (sampled every 0.1 s)
+    def tracks(a, until):
+        out = []
+        t, end = 0.0, dur if until is None else min(dur, until)
+        while t <= end + 1e-6:
+            x, pose = a.state(t)
+            if pose.get('overboard'):
+                out.append((t, x - 60, x + 60))
+            else:
+                x0, _, x1, _ = pose_extents(pose, a.who, a.flip, a.scale)
+                out.append((t, x + x0, x + x1))
+            t += 0.1
+        return out
+    tr = [tracks(a, untils[i] if untils else None) for i, a in enumerate(actors)]
+    order = sorted(range(len(actors)), key=lambda i: sum((s_[1] + s_[2]) / 2 for s_ in tr[i]) / max(1, len(tr[i])))
+    moved = {i: 0.0 for i in order}
+    for _ in range(30):
         changed = False
-        for i in range(1, len(spans)):
-            l, r = spans[i - 1], spans[i]
-            gap = r[0] - l[1]
-            if gap < 10:
-                need = 10 - gap
-                room_r = area[1] - r[1]
-                room_l = l[0] - area[0]
-                dr = min(room_r, need / 2 if room_l >= need / 2 else need - room_l)
-                dl = min(room_l, need - dr)
-                if dr > 0.1:
-                    r[0] += dr; r[1] += dr; r[2].shift(dr); moved[id(r[2])] += dr; changed = True
-                if dl > 0.1:
-                    l[0] -= dl; l[1] -= dl; l[2].shift(-dl); moved[id(l[2])] -= dl; changed = True
+        for oi in range(1, len(order)):
+            li, ri = order[oi - 1], order[oi]
+            if actors[li].touch or actors[ri].touch:
+                continue
+            lt = {round(s_[0], 1): s_ for s_ in tr[li]}
+            worst = -1e9
+            for s_ in tr[ri]:
+                o = lt.get(round(s_[0], 1))
+                if o:
+                    worst = max(worst, (o[2] + moved[li]) - (s_[1] + moved[ri]))
+            need = worst + 4  # allow touching, not overlapping
+            if need > 0.5:
+                room_r = area[1] - (max(s_[2] for s_ in tr[ri]) + moved[ri])
+                room_l = (min(s_[1] for s_ in tr[li]) + moved[li]) - area[0]
+                dr = max(0, min(room_r, need / 2 if room_l >= need / 2 else need - room_l))
+                dl = max(0, min(room_l, need - dr))
+                if dr + dl > 0.5:
+                    moved[ri] += dr; moved[li] -= dl; changed = True
         if not changed:
             break
-    for i in range(1, len(spans)):
-        if spans[i][0] - spans[i - 1][1] < 0:
-            notes.append(f'{spans[i][2].who} and {spans[i - 1][2].who} still overlap: not enough room, reduce actors or use a wide shot')
-    for sp in spans:
-        if abs(moved[id(sp[2])]) > 0.5:
-            notes.append(f'{sp[2].who}: moved {moved[id(sp[2])]:+.0f}px to keep clear of the other character')
+    for i in order:
+        if abs(moved[i]) > 0.5:
+            actors[i].shift(moved[i])
+            notes.append(f'{actors[i].who}: moved {moved[i]:+.0f}px to keep clear of the other character')
+    for oi in range(1, len(order)):
+        li, ri = order[oi - 1], order[oi]
+        if actors[li].touch or actors[ri].touch:
+            continue
+        lt = {round(s_[0], 1): s_ for s_ in tr[li]}
+        if any(lt.get(round(s_[0], 1)) and (lt[round(s_[0], 1)][2] + moved[li]) - (s_[1] + moved[ri]) > 6 for s_ in tr[ri]):
+            notes.append(f'{actors[ri].who} and {actors[li].who} still overlap: not enough room, reduce actors or use a wide shot')
     return notes

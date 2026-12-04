@@ -246,7 +246,30 @@ def drink(t):
                 head=head)
 
 
-CYCLES = dict(drink=drink, idle=idle, walk=walk, bail=bail, radio=radio, reach=reach, sit=sit, slump=slump, lie=lie, wave=wave_arms)
+def swim(t):
+    """Front crawl, body horizontal (only head/arms show above the water line)."""
+    p = t * TAU / 1.4
+    return dict(hip_bob=118, lean=84, thighL=-80 + 14 * math.sin(p * 2), shinL=-4, thighR=-80 - 14 * math.sin(p * 2), shinR=-4,
+                armL_u=-90 - 90 * (0.5 + 0.5 * math.sin(p)) - 84, armL_f=-10, armR_u=-90 - 90 * (0.5 - 0.5 * math.sin(p)) - 84,
+                armR_f=-10, prop=None, head=-60 + 8 * math.sin(p), water=True)
+
+
+def talk(t):
+    pose = sit(t)
+    pose['mouth'] = 1 if (t % 0.5) < 0.25 and (t % 3.0) < 2.2 else 0
+    pose['head'] = 6
+    return pose
+
+
+def push(t):
+    """Kneeling, both arms pushing forward at floor level."""
+    k = 0.5 + 0.5 * math.sin(t * TAU / 1.6)
+    lean = 38 + 8 * k
+    return dict(hip_bob=56, lean=lean, thighL=-80, shinL=95, thighR=-60, shinR=110, armL_u=-78 - lean + 6 * k,
+                armL_f=-6, armR_u=-70 - lean + 6 * k, armR_f=-8, prop=None, head=-6)
+
+
+CYCLES = dict(push=push, swim=swim, talk=talk, drink=drink, idle=idle, walk=walk, bail=bail, radio=radio, reach=reach, sit=sit, slump=slump, lie=lie, wave=wave_arms)
 
 
 def _mix(a, b, k):
@@ -269,10 +292,11 @@ class Actor:
         self.flip = spec.get('flip', False)
         self.scale = spec.get('scale', 1.0)
         self.actions = spec.get('actions', [[0, 'idle']])
+        self.touch = spec.get('touch', False)  # intended contact (pushing, carrying, helping)
 
     def shift(self, dx):
         self.x0 += dx
-        self.actions = [[a[0], a[1], a[2] + dx] + list(a[3:]) if a[1] == 'walk' and len(a) > 2 else a for a in self.actions]
+        self.actions = [[a[0], a[1], a[2] + dx] + list(a[3:]) if len(a) > 2 else a for a in self.actions]
 
     def state(self, t):
         x = self.x0
@@ -280,7 +304,7 @@ class Actor:
         for i, a in enumerate(self.actions):
             start = a[0]
             end = self.actions[i + 1][0] if i + 1 < len(self.actions) else 1e9
-            if a[1] == 'walk' and len(a) > 2:
+            if len(a) > 2:
                 span = end - start if end < 1e8 else 2.0
                 k = max(0, min(1, (t - start) / span))
                 if t >= start:

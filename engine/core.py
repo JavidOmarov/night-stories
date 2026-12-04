@@ -113,5 +113,5 @@ def fade(ctx, t, dur, fin=0.25, fout=0.25):
     if fout and t > dur - fout:
         a = max(a, (t - (dur - fout)) / fout)
     if a > 0:
-        ctx.set_source_rgba(0, 0, 0, min(1, a) * 0.9)
+        ctx.set_source_rgba(0, 0, 0, min(1, a) * 0.65)
         ctx.paint()

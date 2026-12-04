@@ -13,7 +13,9 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
    Only state what at least one reliable source supports. No invented quotes: a quote must be
    in a source. Deaths, cannibalism, injuries: plain and brief, no gore. Put the URLs in the
    episode's `sources`.
-4. **Script.** Write `episodes/<id>.json` (schema below). Part 1 ends on the plan's cliffhanger
+4. **Script.** If `episodes/<id>.json` already exists (prepared and approved earlier), start from
+   it instead of writing a new one; all later checks, the review and publishing still apply.
+   Otherwise write `episodes/<id>.json` (schema below). Part 1 ends on the plan's cliffhanger
    and `end_pill: "PART 2 TOMORROW"`; part 2 opens with one line recapping part 1 and ends with
    the outcome, `end_pill: "FOLLOW FOR MORE"`. 150–260 spoken words, 6–12 scenes, 1–3 lines each.
    Numbers the narrator says are spelled out in `say` and shown as digits in `show`.
@@ -56,7 +58,8 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
    pose) and build again until no such line remains. New environments must define their walkable
    area and solid objects and call `fit_actors` the way `Sea.__init__` does; new poses must keep
    `pose_extents(...)[3]` (lowest point) ≤ 12 px, except deliberate over-the-side actions marked
-   `overboard=True`.
+   `overboard=True`. Intended contact between two characters (pushing, carrying, helping up) is
+   marked with `"touch": true` on the actor; nothing else may overlap.
 6b. **Quality bar (Javid: "every video must be this detailed and beautiful").** Before the full
    render, open `reference/*.jpg` (the approved look) next to your stills and check every item.
    Do not publish until all pass; if a new environment looks flatter or emptier than the

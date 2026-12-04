@@ -1,5 +1,5 @@
 """Open-sea environment: night / storm / day / dusk, wide or close shot, boat with crew on deck."""
-import math, random
+import math, random, cairo
 from ..core import W, H, TAU, hexc, OUT, ease, lerp, font, YEL
 from ..rig import Actor, draw_person, HAND
 from ..fit import fit_actors
@@ -154,15 +154,92 @@ def _prop(ctx, p, t):
         ctx.rectangle(-30, -6 - 88 * lvl, 60, 88 * lvl); ctx.set_source_rgba(0.3, 0.6, 0.9, 0.85); ctx.fill()
         ctx.rectangle(-12, -118, 24, 18); ctx.set_source_rgba(*hexc('#2f6fb3')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
         anchor = (0, -120)
+    elif kind == 'bottles':
+        f0, f1 = p.get('fill', [0, 0])
+        k = ease((t - f0) / max(0.1, f1 - f0)) if f1 > f0 else 1
+        for i, (bx, h, lv) in enumerate(((-56, 92, 0.35), (0, 110, 0.5), (56, 84, 0.25))):
+            lvl = lv + (0.85 - lv) * k
+            ctx.save(); ctx.translate(bx, 0)
+            ctx.new_path(); ctx.move_to(-20, -h + 22); ctx.curve_to(-20, -h + 8, -8, -h + 6, -8, -h)
+            ctx.line_to(8, -h); ctx.curve_to(8, -h + 6, 20, -h + 8, 20, -h + 22); ctx.line_to(20, 0); ctx.line_to(-20, 0); ctx.close_path()
+            ctx.set_source_rgba(0.85, 0.93, 1, 0.55); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3.5); ctx.stroke()
+            ctx.rectangle(-17, -4 - (h - 26) * lvl, 34, (h - 26) * lvl); ctx.set_source_rgba(0.3, 0.6, 0.9, 0.85); ctx.fill()
+            ctx.rectangle(-9, -h - 12, 18, 12); ctx.set_source_rgba(*hexc(('#2f6fb3', '#c9443a', '#3b8656')[i])); ctx.fill_preserve()
+            ctx.set_source_rgba(*OUT); ctx.stroke()
+            ctx.restore()
+        anchor = (0, -124)
     elif kind == 'icebox':
-        ctx.rectangle(-90, -110, 180, 110); ctx.set_source_rgba(*hexc('#eef0f2')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
-        ctx.rectangle(-98, -128, 196, 22); ctx.set_source_rgba(*hexc('#4a7fb5')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
-        anchor = (0, -130)
+        ctx.new_path(); ctx.move_to(-92, -112); ctx.line_to(92, -112); ctx.line_to(86, 0); ctx.line_to(-86, 0); ctx.close_path()
+        g = cairo.LinearGradient(-92, 0, 92, 0)
+        g.add_color_stop_rgba(0, *hexc('#f4f6f8')); g.add_color_stop_rgba(1, *hexc('#cfd6de'))
+        ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+        # lid with handle
+        ctx.rectangle(-100, -134, 200, 24); ctx.set_source_rgba(*hexc('#4a7fb5')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.rectangle(-36, -148, 72, 14); ctx.set_source_rgba(*hexc('#3a6a9a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        # latches, drain plug, scuffs, faded label
+        for lx in (-70, 58):
+            ctx.rectangle(lx, -112, 12, 22); ctx.set_source_rgba(*hexc('#8a96a8')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(2.5); ctx.stroke()
+        ctx.arc(70, -16, 7, 0, TAU); ctx.set_source_rgba(*hexc('#3a3f4b')); ctx.fill()
+        ctx.set_source_rgba(0, 0, 0, 0.18); ctx.set_line_width(2)
+        for sx_, sy_ in ((-60, -60), (-20, -30), (30, -78), (10, -50)):
+            ctx.move_to(sx_, sy_); ctx.line_to(sx_ + 22, sy_ + 4); ctx.stroke()
+        ctx.set_source_rgba(*hexc('#c9443a')); ctx.rectangle(-86, -84, 172, 10); ctx.fill()
+        anchor = (0, -150)
+    elif kind == 'icebox_crying':
+        from ..rig import SKIN, OUTFITS
+        o = OUTFITS[p.get('who', 'jose')]
+        sob = 3 * abs(math.sin(t * 5.0))
+        # back wall + open lid
+        ctx.save(); ctx.translate(-100, -112); ctx.rotate(math.radians(-62))
+        ctx.rectangle(0, -24, 200, 24); ctx.set_source_rgba(*hexc('#4a7fb5')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+        ctx.restore()
+        ctx.rectangle(-86, -112, 172, 10); ctx.set_source_rgba(*hexc('#9aa6b4')); ctx.fill()
+        # man sitting inside, hugging knees: shoulders + head above the rim
+        ctx.save(); ctx.translate(0, -112 - sob)
+        ctx.new_path(); ctx.move_to(-46, 14); ctx.curve_to(-44, -40, 44, -40, 46, 14); ctx.close_path()
+        ctx.set_source_rgba(*o['top']); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+        ctx.save(); ctx.translate(6, -62); ctx.rotate(math.radians(22))
+        ctx.arc(0, 0, 32, 0, TAU); ctx.set_source_rgba(*SKIN); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.new_path(); ctx.arc(0, -4, 35, math.pi * 1.02, math.pi * 1.98); ctx.close_path()
+        ctx.set_source_rgba(*o['hat']); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.set_line_width(3.5); ctx.move_to(10, 2); ctx.line_to(22, 4); ctx.stroke()  # closed eye
+        ctx.arc(16, 24, 6, math.pi * 1.1, math.pi * 1.9); ctx.stroke()  # sad mouth
+        for k in range(2):  # tears
+            ty = 10 + ((t * 60 + k * 30) % 60)
+            ctx.arc(20, ty, 4, 0, TAU); ctx.set_source_rgba(0.55, 0.8, 1, 0.9); ctx.fill()
+        ctx.restore()
+        # hands on the rim
+        for hx in (-40, 40):
+            ctx.arc(hx, -10, 11, 0, TAU); ctx.set_source_rgba(*SKIN); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3.5); ctx.stroke()
+        ctx.restore()
+        # front of the box covers his body
+        ctx.new_path(); ctx.move_to(-92, -112); ctx.line_to(92, -112); ctx.line_to(86, 0); ctx.line_to(-86, 0); ctx.close_path()
+        g = cairo.LinearGradient(-92, 0, 92, 0)
+        g.add_color_stop_rgba(0, *hexc('#f4f6f8')); g.add_color_stop_rgba(1, *hexc('#cfd6de'))
+        ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+        ctx.set_source_rgba(*hexc('#c9443a')); ctx.rectangle(-86, -84, 172, 10); ctx.fill()
+        ctx.arc(70, -16, 7, 0, TAU); ctx.set_source_rgba(*hexc('#3a3f4b')); ctx.fill()
+        anchor = (0, -200)
     elif kind == 'fish':
-        for i in range(p.get('count', 3)):
-            ctx.save(); ctx.translate(-40 + i * 34, -12 - (i % 2) * 10); ctx.rotate(math.radians(90 + 10 * math.sin(t * 6 + i)))
-            ctx.save(); ctx.scale(2.2, 1); ctx.arc(0, 0, 12, 0, TAU); ctx.restore()
-            ctx.set_source_rgba(*hexc('#9fc3d6')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke()
+        n = p.get('count', 3)
+        for i in range(n):
+            flop = 6 * math.sin(t * 7 + i * 2.1)
+            ctx.save(); ctx.translate(-70 + i * 64, -16 - (i % 2) * 12); ctx.rotate(math.radians(flop * 0.5 + (i - 1) * 8))
+            # body
+            ctx.new_path(); ctx.move_to(-38, 0); ctx.curve_to(-20, -20, 20, -20, 34, 0); ctx.curve_to(20, 18, -20, 18, -38, 0); ctx.close_path()
+            g = cairo.LinearGradient(0, -18, 0, 18)
+            g.add_color_stop_rgba(0, *hexc('#6f97b3')); g.add_color_stop_rgba(1, *hexc('#d7e6ef'))
+            ctx.set_source(g); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke()
+            # tail (flaps)
+            ctx.new_path(); ctx.move_to(32, 0); ctx.line_to(52, -14 + flop); ctx.line_to(48, 0); ctx.line_to(52, 14 + flop); ctx.close_path()
+            ctx.set_source_rgba(*hexc('#5d86a3')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+            # fin, gill, eye
+            ctx.new_path(); ctx.move_to(-6, -14); ctx.line_to(6, -24); ctx.line_to(12, -13); ctx.close_path()
+            ctx.set_source_rgba(*hexc('#5d86a3')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+            ctx.new_path(); ctx.arc(-18, 0, 10, -1.0, 1.0); ctx.set_source_rgba(*OUT); ctx.set_line_width(2); ctx.stroke()
+            ctx.arc(-28, -4, 3, 0, TAU); ctx.fill()
+            ctx.set_source_rgba(1, 1, 1, 0.5); ctx.set_line_width(2)
+            ctx.move_to(-10, -6); ctx.curve_to(0, -10, 14, -9, 22, -5); ctx.stroke()
             ctx.restore()
         anchor = (0, -40)
     elif kind == 'turtle':
@@ -224,9 +301,27 @@ class Sea:
         self.time = scene.get('time', 'night')
         self.pal = PAL[self.time]
         self.shot = scene.get('shot', 'wide')
-        self.actors = [Actor(a) for a in scene.get('actors', [])]
+        segs = scene.get('_segs', [])
+        def _t(v, end=False):
+            if isinstance(v, dict) and 'line' in v and segs:
+                sg = segs[v['line']]
+                if 'frac' in v:
+                    return sg['start'] + (sg['end'] - sg['start']) * v['frac']
+                return sg['end'] if (end or v.get('end')) else sg['start']
+            return v
+        def _res(spec):
+            spec = dict(spec)
+            spec['actions'] = [[_t(a[0])] + list(a[1:]) for a in spec.get('actions', [[0, 'idle']])]
+            return spec
+        boat_specs = [_res(a) for a in scene.get('actors', []) if not a.get('in_water')]
+        water_specs = [a for a in scene.get('actors', []) if a.get('in_water')]
+        self.actors = [Actor(a) for a in boat_specs]
+        self.until = [_t(a.get('until'), True) if a.get('until') is not None else None for a in boat_specs]
+        self.swimmers = [(Actor(a), _t(a.get('from', 0)), a.get('x', 0), a.get('to_x', a.get('x', 0))) for a in water_specs]
+        self.pos = {}
         # deck: walkable from the cabin's right wall (-192) to where the bow starts rising (380)
-        self.notes = fit_actors(self.actors, dur, area=(-185, 372), blocked=[(-425, -185)])
+        self.notes = fit_actors(self.actors, dur, area=(-185, 372), blocked=[(-425, -185)], untils=self.until)
+
         self.drops = []
         self.lightning = scene.get('lightning', [1.0, 4.9] if self.time == 'storm' else [])
         z = scene.get('zoom', [1.0, 1.08])
@@ -245,7 +340,7 @@ class Sea:
         horizon = 980 if shot == 'wide' else 760
         rows = 9 if shot == 'wide' else 8
         amp0 = (16 if shot == 'wide' else 15) * pal['amp']
-        boat_row = 4 if shot == 'wide' else 3
+        boat_row = 3
         bscale = self.s.get('boat_scale', 0.58 if shot == 'wide' else 0.95)
         z = lerp(self.z0, self.z1, ease(t / self.dur))
         flash = 0.0
@@ -289,6 +384,43 @@ class Sea:
                 ctx.set_source_rgba(1, 0.75, 0.45, 0.35 * (1 - i / 10))
                 w = 120 - i * 6 + 20 * math.sin(t * 2 + i)
                 ctx.rectangle(720 - w / 2, yy, w, 8); ctx.fill()
+        ship = self.s.get('ship')
+        if ship:
+            sx = ship.get('x', 900) - ship.get('speed', 40) * t
+            sc_ = ship.get('scale', 1.0)
+            ctx.save(); ctx.translate(sx, horizon + 6); ctx.scale(sc_, sc_)
+            ctx.new_path(); ctx.move_to(-260, -40); ctx.line_to(240, -40); ctx.line_to(210, 0); ctx.line_to(-235, 0); ctx.close_path()
+            ctx.set_source_rgba(*hexc('#2c3a4f')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+            cols = ('#c9443a', '#3b6fb3', '#e0a23b', '#4c8a5a', '#8a5a9a')
+            for i in range(9):
+                for j in range(2):
+                    ctx.rectangle(-200 + i * 40, -72 - j * 30, 38, 28)
+                    ctx.set_source_rgba(*hexc(cols[(i + j * 2) % 5])); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(2.5); ctx.stroke()
+            ctx.rectangle(170, -120, 46, 80); ctx.set_source_rgba(*hexc('#eef0f2')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+            ctx.set_source_rgba(1, 1, 1, 0.5); ctx.move_to(178, -122)
+            ctx.curve_to(170, -150 - 10 * math.sin(t), 200, -170, 190 + 20 * math.sin(t * 0.5), -200); ctx.set_line_width(6); ctx.stroke()
+            ctx.restore()
+        isl = self.s.get('island')
+        if isl:
+            k = isl.get('grow', [0, 0])
+            sc_ = lerp(isl.get('scale', [1, 1])[0], isl.get('scale', [1, 1])[1], ease(t / self.dur))
+            ix = isl.get('x', 820)
+            ctx.save(); ctx.translate(ix, horizon + 10); ctx.scale(sc_, sc_)
+            ctx.new_path(); ctx.move_to(-230, 0); ctx.curve_to(-160, -46, 160, -50, 240, 0); ctx.close_path()
+            ctx.set_source_rgba(*hexc('#e6cf96')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(4); ctx.stroke()
+            ctx.new_path(); ctx.move_to(-170, -22); ctx.curve_to(-120, -70, 120, -74, 180, -24); ctx.close_path()
+            ctx.set_source_rgba(*hexc('#4f8a4a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+            for px, ph_ in ((-60, 0), (30, 1.3), (110, 2.1)):
+                sway = 4 * math.sin(t * 1.4 + ph_)
+                ctx.set_source_rgba(*hexc('#7a5a3a')); ctx.set_line_width(9)
+                ctx.move_to(px, -50); ctx.curve_to(px + 6, -110, px + 14 + sway, -150, px + 18 + sway, -175); ctx.stroke()
+                for a in range(5):
+                    ang = -2.6 + a * 0.55 + 0.05 * math.sin(t * 2 + a)
+                    ctx.save(); ctx.translate(px + 18 + sway, -175); ctx.rotate(ang)
+                    ctx.new_path(); ctx.move_to(0, 0); ctx.curve_to(30, -14, 60, -10, 80, 10); ctx.curve_to(55, 2, 30, 4, 0, 0)
+                    ctx.set_source_rgba(*hexc('#3f7a3f')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke()
+                    ctx.restore()
+            ctx.restore()
         _sea(ctx, t, horizon, rows, amp0, pal, 0, boat_row)
         k, base, amp, wl, sp, ph = _row(boat_row, rows, horizon, amp0)
         bx = W / 2 + self.s.get('boat_dx', -40 if shot == 'wide' else 40) + self.s.get('drift', 0) * t
@@ -309,6 +441,9 @@ class Sea:
 
         def crew(c):
             for i, (a, (x, pose)) in enumerate(states):
+                if self.until[i] is not None and t >= self.until[i]:
+                    continue
+                self.pos[i] = c.user_to_device(430 if x > 0 else -500, 10)
                 draw_person(c, x, -132, pose, a.who, a.flip, a.scale, key=i)
 
         ctx.save()
@@ -317,7 +452,18 @@ class Sea:
         props = self.s.get('props', [])
         _boat(ctx, bscale, t, lamp, level, crew, (lambda c: [_prop(c, p, t) for p in props]) if props else None)
         ctx.restore()
-        _sea(ctx, t, horizon, rows, amp0, pal, boat_row, rows)
+        if self.swimmers:
+            k2, base2, amp2, wl2, sp2, ph2 = _row(boat_row, rows, horizon, amp0)
+            for a, tf, xa, xb in self.swimmers:
+                if t < tf:
+                    continue
+                _, pose = a.state(t)
+                x = xa + (xb - xa) * ease((t - tf) / max(0.1, self.dur - tf))
+                sx = W / 2 + x
+                sy = wave_y(sx, t, base2, amp2, wl2, sp2, ph2) + 30
+                draw_person(ctx, sx, sy, pose, a.who, a.flip, a.scale * (bscale / 0.95 if shot == 'wide' else 1))
+        _sea(ctx, t, horizon, rows, amp0, pal, boat_row, boat_row + 1)
+        _sea(ctx, t, horizon, rows, amp0, pal, boat_row + 1, rows)
         if self.time == 'storm' or self.s.get('rain'):
             ctx.set_source_rgba(0.75, 0.82, 0.95, 0.35 if self.time == 'storm' else 0.3); ctx.set_line_width(2.5)
             for (x, y, s) in RAIN:
@@ -332,6 +478,21 @@ class Sea:
             if a > 0 and c['label'] in PROP_POS:
                 ax, ay = PROP_POS[c['label']]
                 callout(ctx, c['text'], ax, ay, a, c.get('side', 1))
+        for i, u in enumerate(self.until):
+            if u is not None and u <= t < u + 1.4 and i in self.pos:
+                px, py = self.pos[i]
+                age = t - u
+                for r in range(3):
+                    rr = 20 + 140 * age + 30 * r
+                    ctx.save(); ctx.translate(px, py); ctx.scale(1, 0.28); ctx.arc(0, 0, rr, 0, TAU); ctx.restore()
+                    ctx.set_source_rgba(1, 1, 1, max(0, 0.8 - age * 0.6 - r * 0.2)); ctx.set_line_width(4); ctx.stroke()
+                for j in range(9):
+                    ang = math.pi * (0.15 + 0.7 * j / 8)
+                    v = 420
+                    xx = px + math.cos(ang) * v * age
+                    yy = py - math.sin(ang) * v * age + 900 * age * age
+                    if yy < py + 10:
+                        ctx.set_source_rgba(*hexc('#a9d4f5')); ctx.arc(xx, yy, 7, 0, TAU); ctx.fill()
         # splashes in device space
         for i, (a, (x, pose)) in enumerate(states):
             if pose.get('splash') and i in HAND:

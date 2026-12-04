@@ -80,7 +80,8 @@ def chunk_captions(segs, red_words):
 # ---------------- rendering ----------------
 def render_scene(args):
     ep, si, tl, out, stills = args
-    sc = ep['scenes'][si]
+    sc = dict(ep['scenes'][si])
+    sc['_segs'] = tl['segs']
     env = ENVS[sc['env']](sc, tl['dur'])
     for n in getattr(env, 'notes', []):
         print(f'[fit] scene {si}: {n}', flush=True)
@@ -100,6 +101,14 @@ def render_scene(args):
         else:
             a, b = c['t']
         cuts.append((a, b, Detail(c['detail'], b - a)))
+    badges = []
+    for b in sc.get('badges', []):
+        if 'line' in b:
+            sg = tl['segs'][b['line']]
+            ba, bb = sg['start'], sg['end'] + 0.4
+        else:
+            ba, bb = b['t']
+        badges.append((ba, min(bb, tl['dur']), b['text'], b.get('y', 430)))
     surf = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     last = si == len(ep['scenes']) - 1
 
@@ -118,6 +127,13 @@ def render_scene(args):
             a = ease(t / 0.3) * (1 - ease((t - 2.4) / 0.4))
             if a > 0:
                 pill(ctx, sc['chapter'], W / 2, 300, a)
+        for (ba, bb, text, by) in badges:
+            a = ease((t - ba) / 0.25) * (1 - ease((t - (bb - 0.25)) / 0.25))
+            if a > 0 and ba <= t < bb:
+                s_ = 0.8 + 0.2 * ease((t - ba) / 0.25)
+                ctx.save(); ctx.translate(W / 2, by); ctx.scale(s_, s_); ctx.translate(-W / 2, -by)
+                pill(ctx, text, W / 2, by, a, 64)
+                ctx.restore()
         draw_captions(ctx, t, caps, 1690 if cut else cap_y)
         if last and ep.get('end_pill'):
             te = tl['dur'] - 2.0
@@ -156,6 +172,7 @@ def ambience(ep, timeline, total):
     out = np.zeros(n, dtype=np.float32)
     rng = np.random.default_rng(3)
     for si, (sc, tl) in enumerate(zip(ep['scenes'], timeline)):
+        sc = dict(sc); sc['_segs'] = tl['segs']
         env = ENVS[sc['env']](sc, tl['dur'])
         a, L = int(tl['start'] * SR), int(tl['dur'] * SR)
         tt = np.arange(L) / SR
