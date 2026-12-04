@@ -68,6 +68,21 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
          references (outlines, shading, texture lines, small animated details).
 7. **Render.** `python3 -m engine.build episodes/<id>.json` → `out/<id>/<id>.mp4`, `cover.jpg`,
    `meta.json`. Check duration 30–150 s and that the file is < 95 MB.
+7b. **Independent review (reviewer agent).** `python3 -m engine.review episodes/<id>.json` makes
+   contact sheets of the final video and `report.json` in `out/<id>/review/`. Then start a
+   separate reviewer with the Agent tool (`subagent_type: "general-purpose"`, run in foreground)
+   with this prompt: *"Follow the brief in review/REVIEWER.md exactly. Episode id: <id>. Repo root:
+   <abs path>. Review material: out/<id>/review/. Open images with Read, check facts with WebFetch.
+   Reply only in the brief's format."* Do not tell the reviewer what you think is right or wrong.
+   - `VERDICT: PASS` → continue to step 8.
+   - `VERDICT: FAIL` → fix every failed item (script, facts, scenes, engine), re-render (step 7),
+     re-run `engine.review`, and start a NEW reviewer (a fresh one, not the previous one). Up to 3 rounds.
+   - Still FAIL after 3 rounds → do not publish. Commit the work in progress, leave `next_index`
+     unchanged, and report the remaining failed items to Javid.
+   If the Agent tool is not available in the session, do the review yourself as a separate pass,
+   strictly following `review/REVIEWER.md`, and say so in the final report.
+   Save the reviewer's last reply to `out/<id>/review/verdict.txt` and copy it to `reviews/<id>.txt`
+   (committed), so Javid can read every verdict.
 8. Copy to `videos/<id>.mp4` and `videos/<id>.jpg`, commit (`episodes/`, `videos/`, any engine
    changes) and push to `main`. Public URLs:
    `https://raw.githubusercontent.com/JavidOmarov/night-stories/main/videos/<id>.mp4` (and `.jpg`).
@@ -89,7 +104,9 @@ Instagram Reel and a YouTube Short. Everything is drawn by code (pycairo); narra
     increment `next_index`. Commit and push.
 11. Final message: episode id, both links/ids, anything that went wrong.
 
-Never publish an episode whose facts were not checked in step 3, or whose stills were not looked at.
+Never publish an episode whose facts were not checked in step 3, whose stills were not looked at,
+or that has not received `VERDICT: PASS` from a reviewer (step 7b). Javid's full list of
+requirements is `REQUIREMENTS.md`; when he asks for something new, add it there.
 
 ## Episode schema (`episodes/<id>.json`)
 

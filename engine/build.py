@@ -216,8 +216,10 @@ def build(ep_path, stills=False):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(od, 'list.txt'), '-c', 'copy',
                     os.path.join(od, 'video.mp4')], check=True)
     final = os.path.join(od, f'{eid}.mp4')
+    # loudness: gentle compression + limiter + loudnorm lands at about -14.5 LUFS, true peak <= -1.5 dB
+    lnf = 'acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,alimiter=limit=0.84,loudnorm=I=-13:TP=-1.5:LRA=7'
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', os.path.join(od, 'video.mp4'), '-i', os.path.join(od, 'audio.wav'),
-                    '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart',
+                    '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', lnf, '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart',
                     final], check=True)
     # cover = frame at 1.0 s (hook on screen)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', '1.2', '-i', final, '-frames:v', '1', '-q:v', '3',
