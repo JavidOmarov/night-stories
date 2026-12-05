@@ -3,7 +3,7 @@ Characters stand on the sand (foot line y=1380). Scene keys: time (day|dusk), zo
 props (drawn on the sand, same kinds as sea._prop), boat_far (tiny boat on the horizon)."""
 import math, random, cairo
 from ..core import W, H, TAU, hexc, OUT, ease, lerp
-from ..rig import Actor, draw_person
+from ..rig import Actor, draw_person, resolve_spec
 from ..fit import fit_actors
 from .sea import _prop, wave_y
 
@@ -21,9 +21,13 @@ class Beach:
     def __init__(self, scene, dur):
         self.s, self.dur = scene, dur
         self.pal = PAL[scene.get('time', 'day')]
-        self.actors = [Actor(a) for a in scene.get('actors', [])]
+        self.actors = [Actor(resolve_spec(a, scene.get('_segs', []))) for a in scene.get('actors', [])]
         self.notes = fit_actors(self.actors, dur, area=(-430, 430))
-        self.z0, self.z1 = scene.get('zoom', [1.0, 1.06])
+        z = scene.get('zoom', [1.0, 1.06])
+        k = 1.6 if scene.get('shot') == 'close' else 1.0  # close: tighter on the characters
+        self.z0, self.z1 = z[0] * k, z[1] * k
+        # zoom centre: the characters' middle in close shots (feet stay above the captions)
+        self.cy = 1250 if scene.get('shot') == 'close' else H * 0.55
 
     def ambience(self):
         return [('sea', 0.3)]
@@ -54,7 +58,7 @@ class Beach:
         horizon = 860
         z = lerp(self.z0, self.z1, ease(t / self.dur))
         ctx.save()
-        ctx.translate(W / 2, H * 0.55); ctx.scale(z, z); ctx.translate(-W / 2, -H * 0.55)
+        ctx.translate(W / 2, self.cy); ctx.scale(z, z); ctx.translate(-W / 2, -self.cy)
         g = cairo.LinearGradient(0, 0, 0, horizon)
         g.add_color_stop_rgba(0, *hexc(pal['sky'][0])); g.add_color_stop_rgba(1, *hexc(pal['sky'][1]))
         ctx.set_source(g); ctx.rectangle(-300, -300, W + 600, horizon + 300); ctx.fill()
@@ -74,11 +78,24 @@ class Beach:
                 ctx.line_to(x, y0 + (3 + i * 1.5) * math.sin(x / (80 + i * 30) - t * (1 + i * 0.3) + i)); x += 12
             ctx.set_source_rgba(1, 1, 1, 0.35 + 0.08 * i); ctx.set_line_width(2 + i * 0.5); ctx.stroke()
         if self.s.get('boat_far'):
-            bx = 250 - 6 * t
+            bx = self.s.get('boat_far_x', 250) - 6 * t
             ctx.save(); ctx.translate(bx, horizon + 8); ctx.rotate(math.radians(2 * math.sin(t)))
             ctx.new_path(); ctx.move_to(-46, -10); ctx.line_to(46, -14); ctx.line_to(34, 8); ctx.line_to(-38, 8); ctx.close_path()
             ctx.set_source_rgba(*hexc('#d8443a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke()
             ctx.rectangle(-36, -26, 22, 14); ctx.set_source_rgba(*hexc('#eef0f2')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+            ctx.restore()
+        sh = self.s.get('ship_far')
+        if sh:  # a ship on the horizon (e.g. the one that takes him to hospital)
+            sx = sh.get('x', 700) - sh.get('speed', 8) * t
+            ctx.save(); ctx.translate(sx, horizon + 4); ctx.scale(sh.get('scale', 0.45), sh.get('scale', 0.45))
+            ctx.new_path(); ctx.move_to(-260, -40); ctx.line_to(240, -40); ctx.line_to(210, 0); ctx.line_to(-235, 0); ctx.close_path()
+            ctx.set_source_rgba(*hexc('#2c3a4f')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(5); ctx.stroke()
+            ctx.rectangle(-180, -110, 200, 70); ctx.set_source_rgba(*hexc('#eef0f2')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+            for i in range(5):
+                ctx.rectangle(-165 + i * 38, -95, 24, 20); ctx.set_source_rgba(*hexc('#7fb8e0')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke()
+            ctx.rectangle(60, -150, 40, 110); ctx.set_source_rgba(*hexc('#c9443a')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.set_line_width(5); ctx.stroke()
+            ctx.set_source_rgba(1, 1, 1, 0.5); ctx.set_line_width(10); ctx.move_to(80, -155)
+            ctx.curve_to(70, -190 - 10 * math.sin(t), 110, -210, 100 + 20 * math.sin(t * 0.5), -250); ctx.stroke()
             ctx.restore()
         # wash: wet sand + foam line moving in and out
         wash = 1180 + 40 * math.sin(t * 0.9)

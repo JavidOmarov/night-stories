@@ -125,7 +125,7 @@ def render_scene(args):
             a = ease(t / 0.3) * (1 - ease((t - 2.4) / 0.4))
             if a > 0:
                 pill(ctx, sc['chapter'], W / 2, 300, a)
-        for (ba, bb, text, by) in badges:
+        for (ba, bb, text, by) in ([] if cut else badges):  # a cutaway carries its own label
             a = ease((t - ba) / 0.25) * (1 - ease((t - (bb - 0.25)) / 0.25))
             if a > 0 and ba <= t < bb:
                 s_ = 0.8 + 0.2 * ease((t - ba) / 0.25)
@@ -181,6 +181,11 @@ def ambience(ep, timeline, total):
                 x = _filt(np.cumsum(rng.standard_normal(L)) * 0.02, 'highpass', 20)
                 x = _filt(x, 'lowpass', 500)
                 x = x / (np.abs(x).max() + 1e-9) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.33 * tt))
+                out[a:a + L] += (x * val * env_fade).astype(np.float32)
+            elif kind == 'room':  # quiet room tone with a faint outdoor breeze
+                x = _filt(np.cumsum(rng.standard_normal(L)) * 0.02, 'highpass', 30)
+                x = _filt(x, 'lowpass', 300)
+                x = x / (np.abs(x).max() + 1e-9) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.15 * tt))
                 out[a:a + L] += (x * val * env_fade).astype(np.float32)
             elif kind == 'rain':
                 x = _filt(_filt(rng.standard_normal(L), 'highpass', 1800), 'lowpass', 7000)

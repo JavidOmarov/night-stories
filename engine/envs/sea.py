@@ -269,6 +269,40 @@ def _prop(ctx, p, t):
         ctx.arc(22, -58 + bob, 11, 0, TAU); ctx.set_source_rgba(*hexc('#e9ecef')); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
         ctx.move_to(32, -58 + bob); ctx.line_to(46, -54 + bob); ctx.set_source_rgba(*hexc('#f2a93b')); ctx.set_line_width(5); ctx.stroke()
         anchor = (0, -80)
+    elif kind == 'sand_drawing':
+        # a picture scratched into the sand: the shore, a boat and a man (as Alvarenga drew for the islanders).
+        # flat on the ground, so drawn squashed; revealed stroke by stroke over 'fill' [t0, t1]
+        f0, f1 = p.get('fill', [0, 0])
+        k = ease((t - f0) / max(0.1, f1 - f0)) if f1 > f0 else 1.0
+        ctx.save(); ctx.translate(0, -30); ctx.scale(1, 0.42)
+        def groove(draw_path):
+            for col, lw, dy in (((0.95, 0.86, 0.66, 0.9), 9, 3), ((0.42, 0.3, 0.16, 0.85), 5, 0)):
+                ctx.save(); ctx.translate(0, dy); draw_path(); ctx.restore()
+                ctx.set_source_rgba(*col); ctx.set_line_width(lw); ctx.set_line_cap(cairo.LINE_CAP_ROUND); ctx.stroke()
+        def shore():
+            ctx.move_to(-130, 60)
+            for i in range(14):
+                ctx.line_to(-130 + i * 20, 60 + 8 * math.sin(i * 1.3))
+        def boat():
+            ctx.move_to(-110, -20); ctx.line_to(-40, -20); ctx.line_to(-52, 6); ctx.line_to(-98, 6); ctx.close_path()
+            ctx.move_to(-75, -20); ctx.line_to(-75, -60)
+        def man():
+            ctx.new_sub_path(); ctx.arc(40, -62, 12, 0, TAU)
+            ctx.move_to(40, -50); ctx.line_to(40, -10); ctx.move_to(40, -10); ctx.line_to(26, 16); ctx.move_to(40, -10); ctx.line_to(54, 16)
+            ctx.move_to(22, -38); ctx.line_to(58, -38)
+        def island():
+            ctx.move_to(80, 40); ctx.curve_to(100, 10, 140, 10, 150, 40)
+            ctx.move_to(118, 18); ctx.line_to(122, -20); ctx.move_to(122, -20); ctx.line_to(104, -26); ctx.move_to(122, -20); ctx.line_to(140, -28)
+        parts = (shore, boat, man, island)
+        for i, part in enumerate(parts):
+            if k > i / len(parts) + 0.02:
+                groove(part)
+        ctx.restore()
+        # the stick used to draw, lying beside it
+        ctx.save(); ctx.translate(165, -6); ctx.rotate(-0.25)
+        ctx.rectangle(-48, -5, 96, 10); ctx.set_source_rgba(*hexc('#8a6440')); ctx.fill_preserve()
+        ctx.set_source_rgba(*OUT); ctx.set_line_width(3); ctx.stroke(); ctx.restore()
+        anchor = (0, -50)
     else:
         anchor = (0, -60)
     if p.get('label'):

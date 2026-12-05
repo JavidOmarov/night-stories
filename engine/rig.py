@@ -12,6 +12,12 @@ OUTFITS = {
     'jose': dict(top=hexc('#f2a93b'), sleeve=hexc('#d48a22'), pants=hexc('#2f3a55'), hat=hexc('#f2a93b'), boots=hexc('#1c2130')),
     'ezequiel': dict(top=hexc('#4fa36b'), sleeve=hexc('#3b8656'), pants=hexc('#5a4a3c'), hat=hexc('#c9443a'), boots=hexc('#1c2130')),
     'rescuer': dict(top=hexc('#e24b3b'), sleeve=hexc('#c23a2c'), pants=hexc('#2f3a55'), hat=hexc('#f7c948'), boots=hexc('#1c2130')),
+    'islander': dict(top=hexc('#e8e2d0'), sleeve=hexc('#d6cfba'), pants=hexc('#3d6b8a'), hat=hexc('#2a2420'), boots=hexc('#6b4a2a'), style='bare'),
+    'islander2': dict(top=hexc('#c9583f'), sleeve=hexc('#b04a33'), pants=hexc('#3a3f4b'), hat=hexc('#2a2420'), boots=hexc('#6b4a2a'), style='bare'),
+    'mother': dict(top=hexc('#8a5a9a'), sleeve=hexc('#764a86'), pants=hexc('#5a3f6a'), hat=hexc('#3a2a22'), boots=hexc('#2a2420'), style='hair'),
+    'mother2': dict(top=hexc('#3f6f8a'), sleeve=hexc('#335c73'), pants=hexc('#2f3a55'), hat=hexc('#8f8a84'), boots=hexc('#2a2420'), style='hair'),
+    'father': dict(top=hexc('#e9e4d8'), sleeve=hexc('#d8d2c4'), pants=hexc('#4a4038'), hat=hexc('#8f8a84'), boots=hexc('#2a2420'), style='bare'),
+    'daughter': dict(top=hexc('#e06a7a'), sleeve=hexc('#c95a6a'), pants=hexc('#2f3a55'), hat=hexc('#2a2420'), boots=hexc('#2a2420'), style='hair'),
     'generic': dict(top=hexc('#5b7bd6'), sleeve=hexc('#4a66b8'), pants=hexc('#2f3a55'), hat=hexc('#2f3a55'), boots=hexc('#1c2130')),
 }
 
@@ -141,9 +147,18 @@ def draw_person(ctx, x, foot_y, pose, who='jose', flip=False, scale=1.0, key=Non
     ctx.rotate(math.radians(pose.get('head', 0)))
     ctx.arc(0, 0, 34, 0, TAU)
     ctx.set_source_rgba(*SKIN); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
-    ctx.new_path(); ctx.arc(0, -4, 37, math.pi * 1.02, math.pi * 1.98); ctx.close_path()
-    ctx.set_source_rgba(*o['hat']); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
-    ctx.move_to(14, -12); ctx.line_to(48, -10); ctx.set_line_width(7); ctx.set_source_rgba(*o['hat']); ctx.stroke()
+    style = o.get('style', 'cap')
+    if style == 'hair':  # long hair: cap of hair over the crown, falling behind the neck
+        ctx.new_path(); ctx.arc(0, -2, 38, math.pi * 0.95, math.pi * 2.0); ctx.curve_to(30, -20, 6, -24, -6, -16)
+        ctx.curve_to(-18, 0, -30, 20, -40, 46); ctx.curve_to(-46, 20, -44, 0, -37, -14); ctx.close_path()
+        ctx.set_source_rgba(*o['hat']); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+    elif style == 'bare':  # short hair
+        ctx.new_path(); ctx.arc(0, -4, 36, math.pi * 1.05, math.pi * 1.95); ctx.curve_to(24, -22, -20, -26, -34, -14); ctx.close_path()
+        ctx.set_source_rgba(*o['hat']); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+    else:
+        ctx.new_path(); ctx.arc(0, -4, 37, math.pi * 1.02, math.pi * 1.98); ctx.close_path()
+        ctx.set_source_rgba(*o['hat']); ctx.fill_preserve(); ctx.set_source_rgba(*OUT); ctx.stroke()
+        ctx.move_to(14, -12); ctx.line_to(48, -10); ctx.set_line_width(7); ctx.set_source_rgba(*o['hat']); ctx.stroke()
     ctx.arc(18, 2, 4.5, 0, TAU); ctx.set_source_rgba(*OUT); ctx.fill()
     mouth = pose.get('mouth', 0)
     if mouth:
@@ -269,7 +284,28 @@ def push(t):
                 armL_f=-6, armR_u=-70 - lean + 6 * k, armR_f=-8, prop=None, head=-6)
 
 
-CYCLES = dict(push=push, swim=swim, talk=talk, drink=drink, idle=idle, walk=walk, bail=bail, radio=radio, reach=reach, sit=sit, slump=slump, lie=lie, wave=wave_arms)
+def gesture(t):
+    """Standing, explaining with both hands (no shared language): arms move in turn, mouth moves."""
+    a = math.sin(t * TAU / 1.4); b = math.sin(t * TAU / 1.4 + 1.9)
+    return dict(hip_bob=0, lean=4 + 2 * a, thighL=-4, shinL=4, thighR=6, shinR=2, armL_u=-70 + 30 * a, armL_f=-50 + 20 * b,
+                armR_u=-40 + 25 * b, armR_f=-60 + 15 * a, prop=None, head=3 * a, mouth=1 if (t % 0.4) < 0.2 and (t % 2.4) < 1.6 else 0)
+
+
+def point(t):
+    """Standing, one arm pointing out toward the horizon."""
+    b = math.sin(t * TAU / 3.0)
+    return dict(hip_bob=0, lean=3, thighL=-4, shinL=4, thighR=6, shinR=2, armL_u=-98 + 4 * b, armL_f=-4, armR_u=6, armR_f=-10,
+                prop=None, head=-4)
+
+
+def hug(t):
+    """Standing embrace: both arms forward and around, gentle sway."""
+    b = math.sin(t * TAU / 2.6)
+    return dict(hip_bob=1, lean=8 + 2 * b, thighL=-4, shinL=4, thighR=6, shinR=2, armL_u=-84 + 4 * b, armL_f=-48, armR_u=-76 + 4 * b,
+                armR_f=-56, prop=None, head=8)
+
+
+CYCLES = dict(gesture=gesture, point=point, hug=hug, push=push, swim=swim, talk=talk, drink=drink, idle=idle, walk=walk, bail=bail, radio=radio, reach=reach, sit=sit, slump=slump, lie=lie, wave=wave_arms)
 
 
 def _mix(a, b, k):
@@ -281,6 +317,22 @@ def _mix(a, b, k):
         else:
             out[key] = vb if k > 0.5 else va
     return out
+
+
+def resolve_time(v, segs, end=False):
+    """A time in seconds, or a line reference {"line": i, "frac": f | "end": true} resolved against the scene's lines."""
+    if isinstance(v, dict) and 'line' in v and segs:
+        sg = segs[v['line']]
+        if 'frac' in v:
+            return sg['start'] + (sg['end'] - sg['start']) * v['frac']
+        return sg['end'] if (end or v.get('end')) else sg['start']
+    return v
+
+
+def resolve_spec(spec, segs):
+    spec = dict(spec)
+    spec['actions'] = [[resolve_time(a[0], segs)] + list(a[1:]) for a in spec.get('actions', [[0, 'idle']])]
+    return spec
 
 
 class Actor:

@@ -17,6 +17,7 @@ BG = {
     'jungle': ('#3f6b45', '#1d3522'),
     'desert': ('#f0c98c', '#c98f52'),
     'indoor': ('#3a3530', '#1c1916'),
+    'beach': ('#6fb4e0', '#2f86bf'),
 }
 SURF = {
     'deck': ('#eef0f2', '#c9ced6', None),
@@ -49,7 +50,7 @@ class Detail:
         g.add_color_stop_rgba(0, *hexc(top)); g.add_color_stop_rgba(1, *hexc(bot))
         ctx.set_source(g); ctx.rectangle(-300, -300, W + 600, horizon + 300); ctx.fill()
         bgk = s.get('bg', 'sea_day')
-        if bgk.startswith('sea') or bgk == 'storm':
+        if bgk.startswith('sea') or bgk in ('storm', 'beach'):
             # distant sea behind the rail: animated wave lines
             sea_top = 640
             ctx.set_source_rgba(*hexc(bot)); ctx.rectangle(-300, sea_top, W + 600, horizon - sea_top); ctx.fill()
@@ -61,9 +62,15 @@ class Detail:
                     ctx.line_to(x, y0 + (6 + i * 2) * math.sin(x / (90 + i * 30) - t * (1 + i * 0.2) + i))
                     x += 12
                 ctx.set_source_rgba(1, 1, 1, 0.25 + 0.05 * i); ctx.set_line_width(2 + i * 0.6); ctx.stroke()
-            # boat rail in the foreground edge
-            ctx.set_source_rgba(*hexc('#d8443a')); ctx.rectangle(-300, horizon - 44, W + 600, 44); ctx.fill()
-            ctx.set_source_rgba(*hexc('#f3efe6')); ctx.rectangle(-300, horizon - 58, W + 600, 16); ctx.fill()
+            # boat rail in the foreground edge (not on a beach)
+            if bgk != 'beach':
+                ctx.set_source_rgba(*hexc('#d8443a')); ctx.rectangle(-300, horizon - 44, W + 600, 44); ctx.fill()
+                ctx.set_source_rgba(*hexc('#f3efe6')); ctx.rectangle(-300, horizon - 58, W + 600, 16); ctx.fill()
+            else:  # surf line where the sea meets the sand
+                ctx.new_path(); x = -300; ctx.move_to(x, horizon - 6)
+                while x <= W + 300:
+                    ctx.line_to(x, horizon - 6 + 6 * math.sin(x / 60 + t * 1.6)); x += 12
+                ctx.set_source_rgba(1, 1, 1, 0.9); ctx.set_line_width(8); ctx.stroke()
         else:
             for i in range(5):
                 y = 300 + i * 150 + 20 * math.sin(t * 0.8 + i)

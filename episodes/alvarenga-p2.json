@@ -1,7 +1,7 @@
 {
  "id": "alvarenga-p2",
  "title": "438 Days Lost at Sea (Part 2) #shorts",
- "caption": "His crewmate is dying. José Alvarenga is alone in the middle of the Pacific, with no engine, no radio and no land in sight. Part 2 of the true story.\n\nFollow for more true survival stories.\n\n#survival #truestory #storytime #ocean #lostatsea",
+ "caption": "His crewmate is dying, and José Alvarenga is drifting in the middle of the Pacific with no engine, no radio and no land in sight. Part 2 of the true story: how it ends.\n\nFollow for more true survival stories.\n\n#survival #truestory #storytime #ocean #lostatsea",
  "tags": [
   "survival",
   "true story",
@@ -25,7 +25,8 @@
   "https://amp.cnn.com/cnn/2016/01/08/world/rewind-real-life-castaway/index.html",
   "https://www.pressreader.com/usa/new-york-daily-news/20151115/281951721711436",
   "https://mymodernmet.com/jonathan-franklin-438-days-jose-salvador-alvarenga/",
-  "https://allthatsinteresting.com/jose-alvarenga"
+  "https://allthatsinteresting.com/jose-alvarenga",
+  "https://www.cbsnews.com/news/castaway-returns-home-to-el-salvador-to-family-who-thought-he-was-dead/"
  ],
  "scenes": [
   {
@@ -300,7 +301,7 @@
    "actors": [
     {
      "who": "jose",
-     "x": 320,
+     "x": 260,
      "actions": [
       [
        0,
@@ -556,7 +557,7 @@
    "time": "dusk",
    "zoom": [
     1.0,
-    1.08
+    1.06
    ],
    "boat_far": true,
    "actors": [
@@ -602,8 +603,317 @@
     "438",
     "30-hour"
    ],
+   "shot": "close",
+   "boat_far_x": 400
+  },
+  {
+   "env": "beach",
+   "time": "day",
+   "shot": "wide",
+   "chapter": "FOUND",
+   "zoom": [
+    1.0,
+    1.05
+   ],
+   "actors": [
+    {
+     "who": "jose",
+     "x": -290,
+     "actions": [
+      [
+       0,
+       "idle"
+      ],
+      [
+       {
+        "line": 1
+       },
+       "gesture"
+      ]
+     ]
+    },
+    {
+     "who": "islander",
+     "x": 130,
+     "flip": true,
+     "actions": [
+      [
+       0,
+       "walk",
+       110
+      ],
+      [
+       {
+        "line": 0,
+        "frac": 0.7
+       },
+       "gesture"
+      ]
+     ]
+    },
+    {
+     "who": "islander2",
+     "x": 350,
+     "flip": true,
+     "actions": [
+      [
+       0,
+       "walk",
+       320
+      ],
+      [
+       {
+        "line": 0,
+        "frac": 0.7
+       },
+       "idle"
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "line": 0,
+     "text": "2 ISLANDERS",
+     "y": 430
+    },
+    {
+     "line": 1,
+     "text": "NO SPANISH",
+     "y": 520
+    }
+   ],
+   "lines": [
+    {
+     "say": "Two islanders find him on the beach.",
+     "show": "2 islanders find him on the beach."
+    },
+    "They speak no Spanish, so they talk with pictures and hand gestures."
+   ],
+   "red": [
+    "islanders",
+    "gestures"
+   ],
+   "cuts": [
+    {
+     "t": [
+      4.8,
+      6.7
+     ],
+     "detail": {
+      "prop": "sand_drawing",
+      "surface": "sand",
+      "bg": "beach",
+      "fill": [
+       0.05,
+       0.75
+      ],
+      "scale": 3.0,
+      "text": "PICTURES IN THE SAND"
+     }
+    }
+   ]
+  },
+  {
+   "env": "beach",
+   "time": "day",
+   "shot": "close",
+   "zoom": [
+    1.0,
+    1.04
+   ],
+   "ship_far": {
+    "x": 760,
+    "speed": 10,
+    "scale": 0.5
+   },
+   "actors": [
+    {
+     "who": "jose",
+     "x": -150,
+     "actions": [
+      [
+       0,
+       "idle"
+      ]
+     ]
+    },
+    {
+     "who": "islander",
+     "x": 110,
+     "actions": [
+      [
+       0,
+       "point"
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "line": 0,
+     "text": "HOSPITAL IN MAJURO",
+     "y": 430
+    }
+   ],
+   "lines": [
+    "A ship takes him to a hospital in Majuro."
+   ],
+   "red": [
+    "hospital",
+    "Majuro"
+   ]
+  },
+  {
+   "env": "home",
+   "time": "day",
+   "shot": "wide",
+   "chapter": "HOME",
+   "wall": "#d9c3a0",
+   "actors": [
+    {
+     "who": "jose",
+     "x": -150,
+     "touch": true,
+     "actions": [
+      [
+       0,
+       "walk",
+       -110
+      ],
+      [
+       1.2,
+       "hug"
+      ]
+     ]
+    },
+    {
+     "who": "mother2",
+     "x": -20,
+     "flip": true,
+     "touch": true,
+     "actions": [
+      [
+       0,
+       "hug"
+      ]
+     ]
+    },
+    {
+     "who": "father",
+     "x": 110,
+     "flip": true,
+     "actions": [
+      [
+       0,
+       "idle"
+      ]
+     ]
+    },
+    {
+     "who": "daughter",
+     "x": 190,
+     "flip": true,
+     "scale": 0.85,
+     "actions": [
+      [
+       0,
+       "idle"
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "line": 0,
+     "text": "FEBRUARY 2014",
+     "y": 820
+    },
+    {
+     "line": 0,
+     "text": "EL SALVADOR",
+     "y": 910
+    },
+    {
+     "line": 1,
+     "text": "THEY THOUGHT HE WAS DEAD",
+     "y": 230
+    }
+   ],
+   "lines": [
+    "In February, he flies home to El Salvador,",
+    "to a family who thought he was dead."
+   ],
+   "red": [
+    "home",
+    "dead"
+   ],
+   "plane": [
+    {
+     "line": 0
+    },
+    {
+     "line": 0,
+     "end": true
+    }
+   ]
+  },
+  {
+   "env": "home",
+   "time": "evening",
+   "shot": "close",
+   "wall": "#c98f6a",
+   "zoom": [
+    1.0,
+    1.06
+   ],
+   "actors": [
+    {
+     "who": "jose",
+     "x": -170,
+     "actions": [
+      [
+       0,
+       "gesture"
+      ]
+     ]
+    },
+    {
+     "who": "mother",
+     "x": 20,
+     "flip": true,
+     "actions": [
+      [
+       0,
+       "idle"
+      ]
+     ]
+    }
+   ],
+   "badges": [
+    {
+     "line": 0,
+     "text": "PROMISE KEPT",
+     "y": 430
+    },
+    {
+     "line": 1,
+     "text": "MEXICO",
+     "y": 520
+    }
+   ],
+   "lines": [
+    "And he keeps his promise.",
+    "He visits Ezequiel's mother in Mexico, and tells her what happened."
+   ],
+   "red": [
+    "promise",
+    "mother"
+   ],
    "tail": 2.4,
-   "shot": "wide"
+   "view": "dry",
+   "picture": false,
+   "curtain": "#3f7a6a"
   }
  ]
 }
